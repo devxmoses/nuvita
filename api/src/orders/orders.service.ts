@@ -4,23 +4,26 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateOrderDto } from './dto/create-order.dto';
 import { DeliveryZonesService } from '../delivery-zones/delivery-zones.service';
 import { VendorOrderStatus } from '../../generated/prisma/enums';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { DomainEvent, OrderCancelledEvent, OrderPlacedEvent, VendorOrderStatusChangedEvent } from '../events/domain-events';
 
 @Injectable()
 export class OrdersService {
   constructor (
     private readonly prisma:PrismaService,
     private readonly deliveryZones:DeliveryZonesService,
+    private readonly events:EventEmitter2,
   ){}
   async create(buyerId:string, createOrderDto:CreateOrderDto) {
 
-    return this.prisma.$transaction(async (tx)=>{
+    const order = await this.prisma.$transaction(async (tx)=>{
       const cart = await tx.cart.findUnique({
         where:{userId:buyerId},
         include:{items:{include:{product:true, variant:true}}},
       })
       if(!cart || cart.items.length === 0) throw new BadRequestException(`Your cart is empty`)
 
-    const address = await tx.address.findFirst({
+      const address = await tx.address.findFirst({
         where:{id:createOrderDto.shippingAddressId, userId:buyerId},
       });
       if(!address){
@@ -156,9 +159,27 @@ export class OrdersService {
 
       return tx.order.findUniqueOrThrow({
         where:{id:order.id},
-        include:{items:true, vendorOrders:{include:{items:true}}},
+        include:{items:true, vendorOrders:{include:{items:true, vendor:{select:{ownerId:true}}}}},
       });
     });
+
+    this.events.emit(DomainEvent.OrderPlaced, {
+      orderId:order.id,
+      buyerId,
+      total:order.total,
+      itemsTotal:order.itemsTotal,
+      deliveryTotal:order.deliveryTotal,
+      vendorOrders:order.vendorOrders.map((vendorOrder)=>({
+        vendorOrderId:vendorOrder.id,
+        vendorId:vendorOrder.vendorId,
+        vendorOwnerId:vendorOrder.vendor.ownerId,
+        subtotal:vendorOrder.subtotal,
+        deliveryFee:vendorOrder.deliveryFee,
+        itemCount:vendorOrder.items.length,
+      })),
+    } satisfies OrderPlacedEvent);
+
+    return order;
   }
 
   findAllForBuyer(buyerId:string) {
@@ -210,11 +231,11 @@ export class OrdersService {
       );
     }
 
-    return this.prisma.$transaction(async (tx)=>{
+    const updated = await this.prisma.$transaction(async (tx)=>{
       const updated = await tx.vendorOrder.update({
         where:{id},
         data:{status},
-        include:{items:true},
+        include:{items:true,vendor:{select:{name:true}},order:{select:{buyerId:true}},},
       });
 
       const siblings = await tx.vendorOrder.findMany({
@@ -243,6 +264,17 @@ export class OrdersService {
 
       return updated;
     });
+    this.events.emit(DomainEvent.VendorOrderStatusChanged, {
+      orderId:updated.orderId,
+      vendorOrderId:updated.id,
+      buyerId:updated.order.buyerId,
+      vendorId:updated.vendorId,
+      vendorName:updated.vendor.name,
+      from:vendorOrder.status,
+      to:updated.status,
+    } satisfies VendorOrderStatusChangedEvent);
+
+    return updated;
   }
 
   async findOne(id: string) {
@@ -268,7 +300,7 @@ export class OrdersService {
   }
 
   async cancel(id:string){
-    return this.prisma.$transaction(async (tx) => {
+    const cancelled = await this.prisma.$transaction(async (tx) => {
       const order = await tx.order.findUnique({
         where:{id},
         include: {items:true},
@@ -300,9 +332,23 @@ export class OrdersService {
       return tx.order.update({
         where:{id},
         data:{status:'CANCELLED'},
-        include:{items:true, vendorOrders:true},
+        include:{items:true, vendorOrders:{include:{vendor:{select:{ownerId:true}}}}},
       })
-    })
+    });
+
+    const vendorOwnerIds = [
+      ...new Set(cancelled.vendorOrders.map((vendorOrder)=>vendorOrder.vendor.ownerId)),
+    ];
+
+    this.events.emit(DomainEvent.OrderCancelled, {
+      orderId:cancelled.id,
+      buyerId:cancelled.buyerId,
+      vendorOwnerIds,
+    } satisfies OrderCancelledEvent);
+
+    return cancelled;
+
+
   }
 
 }

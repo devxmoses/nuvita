@@ -1,6 +1,7 @@
 import { ExceptionFilter, Catch, ArgumentsHost, HttpException, HttpStatus,} from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
 import { Prisma } from '../../../generated/prisma/client';
+import { HTTP_LOGGER, LoggedRequest, writeHttpLog } from '../http-log';
 
 @Catch()
 export class CatchEveryFilter implements ExceptionFilter {
@@ -44,6 +45,8 @@ export class CatchEveryFilter implements ExceptionFilter {
         }
         else{
             console.error('Unexpected error:', exception);
+            HTTP_LOGGER.error('Unexpected error', exception as Error);
+
         }    
 
         const responseBody = {
@@ -54,6 +57,11 @@ export class CatchEveryFilter implements ExceptionFilter {
         }
 
         httpAdapter.reply(ctx.getResponse(),responseBody, httpStatus);
+        writeHttpLog(
+            ctx.getRequest<LoggedRequest>(),
+            httpStatus,
+            exception instanceof Error ? exception.message : String(exception),
+       );
 
     }
 }

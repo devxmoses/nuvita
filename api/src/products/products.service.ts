@@ -6,14 +6,19 @@ import { PrismaService } from '../prisma/prisma.service';
 import { FindProductsQueryDto } from './dto/find-products-query.dto';
 import { paginate } from '../common/dto/paginated';
 import { expandSegments } from './segment-hierarchy';
+import { CacheService } from '../cache/cache.service';
+import { CacheNamespace } from '../cache/cache-keys';
+import { Prisma } from '../../generated/prisma/browser';
 import { Segment } from '../../generated/prisma/enums';
-
 
 @Injectable()
 export class ProductsService {
-  constructor(private readonly prisma:PrismaService){}
+  constructor(
+    private readonly prisma:PrismaService,
+    private readonly cache:CacheService,
+  ){}
 
-    // Prisma's connect/set throws P2025 for a missing id, which the global filter
+  // Prisma's connect/set throws P2025 for a missing id, which the global filter
   // maps to a 404 that says nothing useful. Checking first names the bad ids.
   private async assertSpeciesExist(speciesIds:string[]){
     if(!speciesIds.length) return;
@@ -30,6 +35,9 @@ export class ProductsService {
       throw new NotFoundException(`Species not found: ${missing.join(', ')}`);
     }
   }
+
+  // A category and everything under it, so filtering by "Pets" also finds
+  // products filed under "Pets > Equipment > Feeders".
   private async descendantCategoryIds(rootId:string):Promise<string[]>{
     const rows = await this.prisma.$queryRaw<{id:string}[]>`
       WITH RECURSIVE subtree AS (
@@ -62,10 +70,9 @@ export class ProductsService {
     }
   }
 
-
   async create(createProductDto:CreateProductDto){
     const slug = slugify(createProductDto.slug??createProductDto.name);
-    
+
     if(createProductDto.categoryId){
       const category = await this.prisma.category.findUnique({
         where:{id:createProductDto.categoryId},
@@ -83,7 +90,7 @@ export class ProductsService {
       await this.assertSpeciesExist(speciesIds);
     }
 
-    return this.prisma.product.create({
+    const product = await this.prisma.product.create({
       data:{
         ...rest,
         slug,
@@ -93,44 +100,58 @@ export class ProductsService {
           ? {species:{connect:speciesIds.map((id)=>({id}))}}
           : {}),
       },
-       include:{species:true},
+      include:{species:true},
     });
-  }
 
+    await this.cache.invalidate(CacheNamespace.Products);
+
+    return product;
+  }
 
   async findAll(query:FindProductsQueryDto){
     const {page, limit, sortBy, order, vendorId, categoryId, segments, speciesId, q} = query;
-    
-    const categoryIds = categoryId
-      ? await this.descendantCategoryIds(categoryId)
-      : undefined;
-    
-    const where = {
-      isActive:true,
-      vendor:{isApproved:true},
-      ...(vendorId?{vendorId}:{}),
-      ...(categoryId ? {categoryId:{in:categoryIds}} : {}),
-      ...(segments?.length ? {segments:{hasSome:expandSegments(segments)}} : {}),
-      ...(speciesId ? {species:{some:{id:speciesId}}} : {}),
-       ...(q?.trim()
-        ? {OR:[
-            {name:{contains:q.trim(), mode:'insensitive' as const}},
-            {description:{contains:q.trim(), mode:'insensitive' as const}},
-          ]}
-        : {}),
-    }
 
-    const [data, total] = await this.prisma.$transaction([
-      this.prisma.product.findMany({
-        where,
-        orderBy:{[sortBy]:order},
-        skip:(page-1)*limit,
-        take:limit,
-      }),
-      this.prisma.product.count({where}),
-    ]);
+    return this.cache.wrapList(
+      CacheNamespace.Products,
+      {page, limit, sortBy, order, vendorId, categoryId, segments, speciesId, q},
+      30,
+      async ()=>{
+        // inside the factory, so a cache hit skips the subtree query too
+        const categoryIds = categoryId
+          ? await this.descendantCategoryIds(categoryId)
+          : undefined;
 
-    return paginate(data, total, page, limit);
+        const where:Prisma.ProductWhereInput = {
+          // the public listing only shows live products from approved vendors
+          isActive:true,
+          vendor:{isApproved:true},
+          ...(vendorId ? {vendorId} : {}),
+          ...(categoryId ? {categoryId:{in:categoryIds}} : {}),
+          ...(segments?.length ? {segments:{hasSome:expandSegments(segments)}} : {}),
+          ...(speciesId ? {species:{some:{id:speciesId}}} : {}),
+          ...(q
+            ? {
+                OR:[
+                  {name:{contains:q, mode:'insensitive'}},
+                  {description:{contains:q, mode:'insensitive'}},
+                ],
+              }
+            : {}),
+        };
+
+        const [data, total] = await this.prisma.$transaction([
+          this.prisma.product.findMany({
+            where,
+            orderBy:{[sortBy]:order},
+            skip:(page-1)*limit,
+            take:limit,
+          }),
+          this.prisma.product.count({where}),
+        ]);
+
+        return paginate(data, total, page, limit);
+      },
+    );
   }
 
   async findOne(id:string){
@@ -151,7 +172,8 @@ export class ProductsService {
           `Category with ID ${updateProductDto.categoryId} not found`
         )
       }
-       const existing = await this.prisma.product.findUniqueOrThrow({
+
+      const existing = await this.prisma.product.findUniqueOrThrow({
         where:{id},
         select:{segments:true},
       });
@@ -163,11 +185,11 @@ export class ProductsService {
     }
 
     const {slug,speciesIds, ...rest} = updateProductDto;
-     if(speciesIds){
+    if(speciesIds){
       await this.assertSpeciesExist(speciesIds);
     }
 
-    return this.prisma.product.update({
+    const product = await this.prisma.product.update({
       where:{id},
       data:{
         ...rest,
@@ -176,10 +198,16 @@ export class ProductsService {
       },
       include:{species:true},
     })
+
+    await this.cache.invalidate(CacheNamespace.Products);
+
+    return product;
   }
 
   async remove(id: string){
     await this.findOne(id);
-    return this.prisma.product.delete({where:{id}});
+    const deleted = await this.prisma.product.delete({where:{id}});
+    await this.cache.invalidate(CacheNamespace.Products);
+    return deleted;
   }
 }

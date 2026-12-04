@@ -18,7 +18,7 @@ export class FindProductsQueryDto extends PaginationQueryDto {
     @IsString()
     categoryId?: string;
 
-    @ApiPropertyOptional({
+        @ApiPropertyOptional({
         enum: Segment,
         isArray: true,
         description: 'Repeat the key to widen: ?segments=PET&segments=LIVESTOCK matches either',
@@ -48,5 +48,7 @@ export class FindProductsQueryDto extends PaginationQueryDto {
     @IsOptional()
     @IsString()
     @MaxLength(100)
+    @Transform(({ value }) => (typeof value === 'string' ? value.trim() || undefined : value))
     q?: string;
+
 }

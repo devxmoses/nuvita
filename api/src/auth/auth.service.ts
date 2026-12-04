@@ -1,14 +1,11 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { UsersService } from '../users/users.service';
-import { JwtService } from '@nestjs/jwt';
+import { JwtService, JwtSignOptions } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 
-// A real bcrypt hash at the same cost factor as the ones we store. Comparing
-// against it for an unknown email keeps the response time of "no such user" and
-// "wrong password" indistinguishable. The plaintext behind it is irrelevant.
 const DUMMY_PASSWORD_HASH =
     '$2b$10$3l1OY/2qsyTuz65eSw5rAuUd3BA8Z2UsVXCBqNSN53eGXcsnRBeki';
 
@@ -38,24 +35,34 @@ export class AuthService {
     async login(user: {id: string, email: string, isAdmin:boolean, isVendor:boolean}){
         const accessToken = this.jwtService.sign(
             {sub: user.id, email: user.email, isAdmin:user.isAdmin, isVendor:user.isVendor },
-            {secret: this.configService.get<string>('JWT_SECRET'), expiresIn: '15m'},
+            {
+                secret: this.configService.get<string>('JWT_SECRET'),
+                expiresIn: this.configService.get<JwtSignOptions['expiresIn']>('JWT_SECRET_EXPIRATION_TIME') ?? '15m',
+            },
         );
 
         const refreshToken = this.jwtService.sign(
             { sub: user.id },
-            { secret: this.configService.get<string>('JWT_REFRESH_SECRET'), expiresIn: '7d'}
+            {
+                secret: this.configService.get<string>('JWT_REFRESH_SECRET'),
+                expiresIn: this.configService.get<JwtSignOptions['expiresIn']>('JWT_REFRESH_EXPIRATION_TIME') ?? '7d',
+            }
         );
+
+        // the row expires when the token does: read it back from the signed
+        // token instead of repeating the lifetime here, so the two cannot drift
+        const { exp } = this.jwtService.decode<{ exp: number }>(refreshToken);
 
         await this.prisma.refreshToken.create({
             data: {
                 tokenHash: this.hashToken(refreshToken),
                 userId: user.id,
-                expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+                expiresAt: new Date(exp * 1000),
             },
         });
 
         return {access_token: accessToken, refresh_token: refreshToken};
-    } 
+    }
 
     async refresh(refreshToken:string){
         if(!refreshToken) throw new UnauthorizedException('Refresh token required');
@@ -71,25 +78,17 @@ export class AuthService {
 
         const tokenHash = this.hashToken(refreshToken);
         const stored = await this.prisma.refreshToken.findUnique({ where: {tokenHash}});
-        //if the jwt verified token is not stored in databse, the token was stolen 
-        // so delete all the other sessions belonging to this user, logging them out from everywhere
-
+       
         if(!stored){
             await this.prisma.refreshToken.deleteMany({where: {userId: payload.sub}});
             throw new UnauthorizedException('Refresh token reuse detected, please log in again');
         }
 
-        //a token thats simply expired is not an attack, retire that one row and
-        //let the user log in again, rather than signing them out on every device
-
         if(stored.expiresAt < new Date()){
             await this.prisma.refreshToken.deleteMany({where: {id: stored.id}});
             throw new UnauthorizedException('Refresh token expired, please log in again');
         }
-        // deleteMany is a single conditional DELETE, so of two requests racing with
-        // the same token exactly one gets count 1. The loser treats it as reuse.
-        // (plain delete() would raise P2025, which the global filter turns into a
-        // misleading 404.)
+        
         const consumed = await this.prisma.refreshToken.deleteMany({where: {id:stored.id}});
         if(consumed.count === 0){
             await this.prisma.refreshToken.deleteMany({where: {userId: payload.sub}});

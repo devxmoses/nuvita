@@ -26,6 +26,7 @@ model User {
   cart             Cart?
   reviews          Review[]
   addresses        Address[]
+  notifications    Notification[]
   suggestedSpecies Species[]
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
@@ -48,7 +49,8 @@ model Vendor {
   ownerId       String
   owner         User           @relation(fields: [ownerId], references: [id])
   isApproved    Boolean        @default(false)
-  approvedAt  DateTime?
+  approvedAt    DateTime?
+  logoKey       String?
   products      Product[]
   orderItems    OrderItem[]
   vendorOrders  VendorOrder[]
@@ -114,6 +116,7 @@ model Product {
   category    Category?        @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   orderItems  OrderItem[]
   variants    ProductVariant[]
+  images      ProductImage[]
   cartItems   CartItem[]
   reviews     Review[]
   createdAt   DateTime         @default(now())
@@ -225,17 +228,17 @@ model Cart {
 }
 
 model CartItem {
-  id               String          @id @default(cuid())
-  cartId           String
-  cart             Cart            @relation(fields: [cartId], references: [id], onDelete: Cascade)
-  productId        String
-  product          Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
-  variantId        String?
-  variant          ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Cascade)
-  quantity         Int
-  createdAt        DateTime        @default(now())
-  updatedAt        DateTime        @updatedAt
-  
+  id        String          @id @default(cuid())
+  cartId    String
+  cart      Cart            @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variantId String?
+  variant   ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  quantity  Int
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
   @@index([cartId])
   @@index([productId])
 }
@@ -308,4 +311,43 @@ model Payment {
   status                PaymentStatus @default(PENDING)
   createdAt             DateTime      @default(now())
   updatedAt             DateTime      @updatedAt
+}
+
+model ProductImage {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  key       String   @unique
+  alt       String?
+  position  Int      @default(0)
+  bytes     Int?
+  mimeType  String?
+  createdAt DateTime @default(now())
+
+  @@index([productId, position])
+}
+
+enum NotificationType {
+  ORDER_PLACED
+  ORDER_CANCELLED
+  VENDOR_ORDER_PLACED
+  VENDOR_ORDER_STATUS
+  VENDOR_APPROVED
+  SPECIES_APPROVED
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      NotificationType
+  title     String
+  body      String
+  // ids the client needs to deep-link: orderId, vendorOrderId, vendorId
+  data      Json?
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  @@index([userId, readAt])
+  @@index([userId, createdAt])
 }

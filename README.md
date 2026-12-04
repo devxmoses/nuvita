@@ -10,9 +10,10 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat-square&logo=postgresql&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Stripe](https://img.shields.io/badge/Stripe-Payments-635BFF?style=flat-square&logo=stripe&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-340%20unit%20%2B%2096%20e2e-success?style=flat-square)
+![Redis](https://img.shields.io/badge/Redis-Cache%20%2B%20BullMQ-DC382D?style=flat-square&logo=redis&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-499%20unit%20%2B%2096%20e2e-success?style=flat-square)
 
-`JWT rotation` · `RBAC` · `Persisted cart` · `Per-vendor fulfilment` · `Delivery zones` · `Stripe webhooks` · `Swagger`
+`JWT rotation` · `RBAC` · `Persisted cart` · `Per-vendor fulfilment` · `Delivery zones` · `Stripe webhooks` · `Domain events` · `Redis cache` · `BullMQ email` · `Realtime notifications` · `Presigned uploads` · `Swagger`
 
 **Work in progress.** Everything below is marked ✅ built or 🚧 planned.
 
@@ -38,8 +39,14 @@ The product taxonomy keeps two questions apart. `Category` says what a thing **i
 `species` say who it is **for**. That separation is the design decision this schema
 is built around; see **Design notes**.
 
-The API is the part that exists today. Background jobs, media uploads, realtime
-updates and the web client are next.
+Everything that happens *because* of an order — notifications, emails, cache
+invalidation — hangs off **domain events** emitted after the transaction commits, so
+none of it can fail or slow down a checkout. The public catalogue is served through a
+versioned **Redis cache**, emails go out through a retrying **BullMQ** queue, users get
+**in-app and realtime notifications** over Socket.IO, and vendors upload product images
+**straight to an S3-compatible bucket** through presigned URLs.
+
+The API is the part that exists today. Vendor payouts and the web client are next.
 
 ---
 
@@ -47,7 +54,7 @@ updates and the web client are next.
 
 | Area | State |
 |---|---|
-| REST API — 14 NestJS domain modules | ✅ built |
+| REST API — 16 domain modules + 5 infrastructure modules | ✅ built |
 | JWT auth, refresh rotation, reuse detection | ✅ built |
 | RBAC + per-resource ownership guards | ✅ built |
 | Persisted cart → atomic checkout → cancellation with restock | ✅ built |
@@ -67,10 +74,13 @@ updates and the web client are next.
 | **`DeliveryZone`** — vendor-scoped, most-specific-wins pricing | ✅ built |
 | **`VendorOrder`** — per-vendor order splitting and fulfilment | ✅ built |
 | Vendor approval flow, with an admin review queue | ✅ built |
-| Test suite — 340 unit, 96 end-to-end | ✅ built |
-| Redis + BullMQ background jobs | 🚧 next |
-| S3 / Cloudinary uploads | 🚧 next |
-| WebSocket order updates + `Notification` | 🚧 next |
+| Domain events — side effects run after the commit, never inside it | ✅ built |
+| Redis read-through cache for the public catalogue, invalidated on write | ✅ built |
+| BullMQ email queue — retries with backoff, idempotent job ids | ✅ built |
+| **`Notification`** — in-app inbox plus Socket.IO push | ✅ built |
+| **`ProductImage`** — presigned direct-to-bucket uploads (S3, R2, MinIO) | ✅ built |
+| Structured request logging with request ids | ✅ built |
+| Test suite — 499 unit, 96 end-to-end | ✅ built |
 | Stripe Connect vendor payouts | 🚧 planned |
 | Next.js 15 web client | 🚧 planned |
 
@@ -80,8 +90,8 @@ updates and the web client are next.
 
 | Role | Can |
 |---|---|
-| **Customer** | ✅ browse vendors, products, categories · search and filter · manage a cart across vendors and variants · save addresses · check out · cancel while `PENDING` · review delivered purchases · 🚧 realtime order tracking |
-| **Vendor** | ✅ create storefronts · manage own products, variants and stock · set delivery zones · read and advance own `VendorOrder`s · 🚧 Stripe Connect payouts |
+| **Customer** | ✅ browse vendors, products, categories · search and filter · manage a cart across vendors and variants · save addresses · check out · cancel while `PENDING` · review delivered purchases · get in-app, realtime and email updates as each vendor moves their order |
+| **Vendor** | ✅ create storefronts · manage own products, variants and stock · upload product images · set delivery zones · read and advance own `VendorOrder`s · get notified and emailed about new orders and approval · 🚧 Stripe Connect payouts |
 | **Admin** | ✅ manage categories · approve and revoke vendors · approve, correct and merge species · move any order's status · platform analytics · 🚧 disputes |
 
 Roles are boolean flags on `User` (`isVendor`, `isAdmin`) carried in the access token,
@@ -97,25 +107,31 @@ idempotent, and revoking it hides the storefront again without deleting anything
 ## Target architecture
 
 ```
-┌──────────────────────────────────────────────────────────────┐
-│        🚧 Next.js 15 — App Router (SSR + RSC)                │
-│    (customer) │ (vendor) │ (admin) │ route handlers          │
-└─────────────────────────┬────────────────────────────────────┘
-                          │ HTTPS / REST  ·  🚧 WebSocket
-┌─────────────────────────▼────────────────────────────────────┐
-│          ✅ NestJS 11 — Modular REST API                      │
-│   Auth │ Guards │ Pipes │ Exception Filters │ Throttler       │
-└──────┬───────────────┬───────────────────┬────────────────────┘
-       │               │                   │
- ┌─────▼──────┐  ┌─────▼──────┐   ┌───────▼───────┐
- │ ✅ Prisma 7 │  │ 🚧 Redis    │   │ ✅ Stripe API  │
- │  + pg      │  │  + BullMQ   │   │  🚧 Connect    │
- └─────┬──────┘  └────────────┘   └───────────────┘
-       │
- ┌─────▼──────────┐   ┌──────────────┐
- │ ✅ PostgreSQL 16│   │ 🚧 S3 /       │
- │                │   │   Cloudinary  │
- └────────────────┘   └──────────────┘
+┌──────────────────────────────────────────────────────────────────┐
+│          🚧 Next.js 15 — App Router (SSR + RSC)                  │
+│      (customer) │ (vendor) │ (admin) │ route handlers            │
+└───────────────┬───────────────────────────────┬──────────────────┘
+                │ HTTPS / REST                  │ ✅ Socket.IO
+┌───────────────▼───────────────────────────────▼──────────────────┐
+│            ✅ NestJS 11 — Modular REST API                        │
+│  Request id │ Auth │ Guards │ Pipes │ Exception filter │ Throttler│
+│                                                                  │
+│  domain modules ──emit after commit──▶ ✅ event listeners         │
+│                                         ├─ notifications + push  │
+│                                         ├─ email jobs            │
+│                                         └─ cache invalidation    │
+└────┬─────────────────┬──────────────────────┬─────────────┬──────┘
+     │                 │                      │             │
+┌────▼───────┐  ┌──────▼────────────┐  ┌──────▼──────┐  ┌───▼───────────┐
+│ ✅ Prisma 7 │  │ ✅ Redis           │  │ ✅ Stripe    │  │ ✅ Resend      │
+│   + pg     │  │  cache + BullMQ   │  │ 🚧 Connect   │  │   email       │
+└────┬───────┘  └───────────────────┘  └─────────────┘  └───────────────┘
+     │
+┌────▼───────────┐   ┌─────────────────────────────┐
+│ ✅ PostgreSQL 16│   │ ✅ S3-compatible bucket      │
+│                │   │  AWS S3 · Cloudflare R2 ·   │
+└────────────────┘   │  MinIO — presigned uploads  │
+                     └─────────────────────────────┘
 ```
 
 ### Patterns
@@ -136,8 +152,21 @@ idempotent, and revoking it hides the storefront again without deleting anything
   a query cannot return someone else's row and forget to reject it
 - ✅ **One app-configuration function** — `src/app.setup.ts` is called by both `main.ts`
   and the e2e suite, so the tested app cannot drift from the real one
+- ✅ **Domain events after commit** — services emit a fact once the transaction has
+  resolved; listeners handle notifications, email and cache, and each one is guarded so
+  a failure is logged rather than surfaced to the buyer
+- ✅ **Cache as an optimisation, never a dependency** — a Redis error is a cache miss,
+  and invalidation bumps a namespace version instead of scanning for keys
+- ✅ **BullMQ for email** — 3 attempts with exponential backoff, deterministic job ids
+  so a repeated event cannot send the same email twice, failures kept for inspection
+- ✅ **Write first, push second** — a notification row is committed before it is pushed
+  over the socket, so a client never shows something that vanishes on refresh
+- ✅ **Direct-to-bucket uploads** — the API signs, the browser uploads, the API verifies
+  the object exists before recording it; file bytes never pass through the server
+- ✅ **One log line per request** — JSON with request id, status, duration and user id,
+  written by the interceptor on success and by the exception filter on failure
 - 🚧 **Monorepo** via npm workspaces (`apps/api`, `apps/web`, `packages/*`)
-- 🚧 **BullMQ queues** for email, order processing and payouts
+- 🚧 **Payouts queue** — registered alongside the email queue, waiting on Stripe Connect
 
 ---
 
@@ -148,11 +177,13 @@ idempotent, and revoking it hides the storefront again without deleting anything
 ```
 User  (isVendor / isAdmin flags)
  ├── RefreshToken (1:N)   hashed, rotated on use
+ ├── Notification (1:N)   inbox row, pushed over Socket.IO; readAt marks it read
  ├── Address (1:N)        exactly one isDefault
  ├── Vendor (1:N)         a user may run several storefronts
  │    ├── isApproved      invisible to the public until an admin approves
  │    ├── Product (1:N)
- │    │    └── ProductVariant (1:N)   price + stock per variant
+ │    │    ├── ProductVariant (1:N)   price + stock per variant
+ │    │    └── ProductImage (1:N)     bucket key, never a URL; ordered by position
  │    ├── DeliveryZone (1:N)          country / state / city, most specific wins
  │    └── VendorOrder (1:N)           this vendor's half of a buyer order
  ├── Cart (1:1)           persisted server-side
@@ -182,18 +213,15 @@ Payment → Order (1:N)     one row per Stripe PaymentIntent
 OrderStatus        PENDING · PAID · SHIPPED · DELIVERED · CANCELLED
 VendorOrderStatus  PENDING · ACCEPTED · SHIPPED · DELIVERED · CANCELLED
 PaymentStatus      PENDING · SUCCEEDED · FAILED
+NotificationType   ORDER_PLACED · ORDER_CANCELLED · VENDOR_ORDER_PLACED ·
+                   VENDOR_ORDER_STATUS · VENDOR_APPROVED · SPECIES_APPROVED
 ```
 
 ### Planned 🚧
 
 ```
-User
- └── Notification (1:N)   delivered over WebSocket
-
-Product
- └── ProductImage (1:N)   S3 / Cloudinary keys
-
 Vendor
+ ├── logoKey              column exists; upload endpoint still to come
  └── stripeAccountId      Connect payouts
 
 ProductVariant
@@ -419,6 +447,80 @@ triggering three days of retries — and refuses to mark a cancelled order paid.
 literal route (`/species/mine`, `/vendors/pending`, `/orders/vendor-orders/:id`) is
 declared before the `:id` route that would otherwise swallow it.
 
+### Side effects are events, and none of them can fail a request
+
+`OrdersService` does not know that emails, Redis or websockets exist. Checkout,
+cancellation and vendor-order status changes emit `order.placed`, `order.cancelled` and
+`vendor-order.status-changed`; vendor approval emits `vendor.approved`. Each is emitted
+**after** `$transaction` resolves — an event emitted inside it would still fire if the
+transaction went on to roll back, and the email it queued would describe an order that
+never existed.
+
+One listener turns those events into notifications, email jobs and cache invalidation.
+Each step is wrapped separately, so a mail outage still writes the notification, and a
+Redis outage still sends the email. The order itself has already been committed and
+returned by then.
+
+### The cache is versioned, not scanned
+
+Listings are cached per query — `?page=1&limit=20` and `?limit=20&page=1` normalise to
+the same key — under a namespace version: `products:v7:list:…`. A write bumps the
+version, which orphans every key in the namespace at once; they expire on their TTL
+(30s for products, 60s for vendors). Scanning Redis for matching keys to delete would be
+slow and racy. The version counter itself has no TTL, or expired counters would make
+stale keys reachable again.
+
+Every cache read and write goes through one guard: an error is logged and treated as a
+miss. Only the database query inside a cache miss is allowed to throw. Without
+`REDIS_URL` the cache falls back to process memory, which is fine for one instance and
+wrong for several.
+
+### Email is queued, retried and deduplicated
+
+Listeners never call the mail provider. They enqueue a job holding **ids only**, and the
+worker reads fresh rows when it runs, so an email can never contain a stale snapshot of
+an order. Job ids are deterministic (`order-confirm:<orderId>`,
+`order-status:<vendorOrderId>:<status>`), so an event delivered twice queues one job.
+Jobs retry 3 times with exponential backoff; a job whose order no longer exists fails
+with `UnrecoverableError` instead of retrying forever. Without `RESEND_API_KEY` the
+worker logs each email instead of sending it.
+
+### Notifications are rows first, sockets second
+
+A notification is written to Postgres, then pushed to the room `user:<id>` on the
+`/notifications` Socket.IO namespace. Rooms rather than socket ids mean a user with three
+tabs open gets it in all three, and a user who is offline loses nothing — the inbox
+endpoints read the same rows. Sockets authenticate once, at connection, with the same
+JWT access token as the REST API (`auth: { token }` or an `Authorization` header). A bad
+token gets `unauthorized` and a disconnect, without saying whether it was expired or
+malformed.
+
+### Images go straight to the bucket
+
+Uploading is two calls. `POST /products/:id/images/presign` returns a URL valid for 5
+minutes whose signature pins the **content type and exact byte length**, so it cannot be
+reused for a larger or different file. The browser `PUT`s the bytes directly to the
+bucket. `POST /products/:id/images` then checks the key was issued for **this** product
+and that the object actually exists before writing the row.
+
+- **Types** are an allow-list: JPEG, PNG, WebP and AVIF. SVG is refused, because it can
+  carry script.
+- **Limits:** 5 MiB per image.
+- **Keys** are random UUIDs under `products/<productId>/`, never the client's filename.
+- **Rows store the key, not a URL.** Reads get a CDN URL when `S3_PUBLIC_BASE_URL` is set,
+  and otherwise a signed GET valid for an hour, so the bucket can stay private.
+- **Deleting** removes the row first and then the object. A stranded object is invisible;
+  a row pointing at nothing is a broken image on the storefront.
+
+### Every request has an id
+
+`x-request-id` is accepted from upstream or generated, set on the response, and included
+in a single JSON log line per request: method, path, status, duration and user id.
+Request bodies are never logged, because they carry passwords and card data. Failed
+requests are logged by the exception filter rather than the interceptor, because only
+the filter knows the status the client was actually sent — a Prisma `P2002` is a 409, not
+a 500.
+
 ---
 
 ## API reference
@@ -568,6 +670,31 @@ segment; populated means products in it must match.
 available, or **any vendor in the cart does not deliver to the chosen address**; `404`
 when the address is not the caller's; `409` when stock ran out mid-checkout.
 
+### Product images
+| Method | Endpoint | Access |
+|---|---|---|
+| `GET` | `/products/:id/images` | public — each row with a CDN or signed read URL |
+| `POST` | `/products/:id/images/presign` | product's vendor owner or admin — step 1 |
+| `POST` | `/products/:id/images` | product's vendor owner or admin — step 2, after the upload |
+| `DELETE` | `/product-images/:imageId` | product's vendor owner or admin |
+
+### Notifications — all authenticated, always scoped to the caller
+| Method | Endpoint | Access |
+|---|---|---|
+| `GET` | `/notifications?unreadOnly=true` | own, newest first, paginated |
+| `GET` | `/notifications/unread-count` | own |
+| `PATCH` | `/notifications/read-all` | own |
+| `PATCH` | `/notifications/:id/read` | own — `404` for anyone else's |
+
+Realtime: connect a Socket.IO client to the **`/notifications`** namespace — not under
+`/api/v1` — with `auth: { token: <access token> }`. The server emits `ready` once
+authenticated and `notification` for each new row; `ping` echoes back for a liveness check.
+
+```ts
+const socket = io('http://localhost:3000/notifications', { auth: { token } });
+socket.on('notification', (n) => { /* show it, bump the unread badge */ });
+```
+
 ### Reviews
 | Method | Endpoint | Access |
 |---|---|---|
@@ -601,7 +728,10 @@ nuvita/
 │   │   ├── app.module.ts
 │   │   ├── common/
 │   │   │   ├── dto/               # pagination query + {data, meta} envelope
-│   │   │   ├── filters/           # global Prisma → HTTP mapping
+│   │   │   ├── filters/           # global Prisma → HTTP mapping, failed-request log
+│   │   │   ├── interceptors/      # successful-request log
+│   │   │   ├── middleware/        # x-request-id
+│   │   │   ├── testing/           # cache and event-emitter mocks for unit tests
 │   │   │   └── utils/
 │   │   ├── prisma/
 │   │   ├── auth/      users/       vendors/
@@ -610,13 +740,19 @@ nuvita/
 │   │   ├── product-variants/
 │   │   ├── addresses/ delivery-zones/
 │   │   ├── payments/
-│   │   └── admin/
+│   │   ├── admin/
+│   │   ├── notifications/         # inbox endpoints + Socket.IO gateway
+│   │   ├── uploads/               # presigned product images, S3 client
+│   │   ├── events/                # domain event types + the listener
+│   │   ├── cache/                 # versioned Redis cache
+│   │   ├── queues/                # BullMQ email producer and worker
+│   │   └── mail/                  # Resend client + email templates
 │   ├── prisma/
 │   │   ├── schema.prisma
 │   │   ├── seed.ts                # the starting species list, idempotent
 │   │   └── migrations/            # includes two hand-written COALESCE indexes
 │   ├── test/                      # e2e suite + disposable-DB guard
-│   └── docker-compose.test.yml
+│   └── docker-compose.test.yml    # throwaway Postgres + Redis
 └── README.md
 ```
 
@@ -633,8 +769,12 @@ under npm workspaces.
 
 - Node.js 20+
 - PostgreSQL 16 (or a managed instance)
-- Docker, for the test database
+- Redis 7 — optional for local development; without it the cache is in-memory and
+  queued emails do not run
+- Docker, for the test database and Redis
 - A Stripe account in test mode
+- Optional: an S3-compatible bucket (AWS S3, Cloudflare R2, MinIO) for product images,
+  and a [Resend](https://resend.com) API key for real email
 
 ### Install and run
 
@@ -687,7 +827,28 @@ STRIPE_SECRET_KEY="sk_test_..."
 STRIPE_WEBHOOK_SECRET="whsec_..."
 
 PORT=3000
+
+# Redis - cache and BullMQ. Unset: per-process cache, and email jobs never run.
+REDIS_URL="redis://localhost:6379"
+
+# Email. Unset key: each email is logged instead of sent.
+RESEND_API_KEY="re_..."
+MAIL_FROM="Nuvita <orders@your-domain.com>"
+
+# Product images. Unset bucket or keys: the image endpoints answer 400.
+S3_BUCKET="nuvita-media"
+S3_REGION="us-east-1"
+S3_ACCESS_KEY_ID="..."
+S3_SECRET_ACCESS_KEY="..."
+S3_ENDPOINT=""              # set for R2 / MinIO; leave empty for AWS
+S3_PUBLIC_BASE_URL=""       # a CDN in front of a public bucket; empty = signed URLs
 ```
+
+The API boots without Redis, Resend or S3, and only the feature that needs each one
+stops working. Without S3 the image endpoints answer `400`; without Resend emails are
+logged instead of sent. Without Redis the cache lives in process memory and email jobs
+do not run — BullMQ keeps retrying its connection and logging errors, and `main.ts` warns
+at startup not to run more than one instance that way.
 
 Against a managed Postgres that sleeps when idle, add
 `?connect_timeout=30&sslmode=require` — a cold start can otherwise surface as `P1001`
@@ -699,9 +860,9 @@ on the first connection and succeed on the next.
 
 ```bash
 npx tsc --noEmit        # type check first - it catches what Jest cannot
-npm test                # 340 unit tests, 34 suites
+npm test                # 499 unit tests, 48 suites
 
-npm run test:e2e:up     # start the throwaway Postgres container
+npm run test:e2e:up     # start the throwaway Postgres and Redis containers
 npm run test:e2e        # 96 tests, 3 suites, against a real database
 npm run test:e2e:down   # tear it down
 ```
@@ -721,6 +882,15 @@ stock exhaustion, cancellation and restock, cross-user authorization on orders,
 vendors, products, addresses and accounts, review eligibility, the one-review-per-buyer
 database constraint, admin role gating, and DTO validation.
 
+The unit suite covers the newer infrastructure: event payloads and emit-after-commit
+ordering, cache keys and versioned invalidation, queue job ids, the notification
+service and gateway authentication, presigning and key ownership for images, and
+request logging. Unit tests swap the cache and event emitter for the mocks in
+`src/common/testing/infra-test-providers.ts`, so a service test never needs Redis.
+
+Not yet covered end to end: notifications, image uploads and the cache run through the
+e2e app but have no e2e assertions of their own.
+
 ---
 
 ## Tech stack
@@ -737,11 +907,14 @@ database constraint, admin role gating, and DTO validation.
 | Payments | Stripe PaymentIntents + webhooks | ✅ |
 | Rate limiting | `@nestjs/throttler` | ✅ |
 | Docs | Swagger / OpenAPI 3 | ✅ |
-| Testing | Jest, Supertest, Dockerised Postgres | ✅ |
-| Cache / Queue | Redis + BullMQ | 🚧 |
-| File storage | S3 / Cloudinary | 🚧 |
-| Email | Nodemailer + SendGrid | 🚧 |
-| Realtime | Socket.IO | 🚧 |
+| Testing | Jest, Supertest, Dockerised Postgres and Redis | ✅ |
+| Events | `@nestjs/event-emitter` | ✅ |
+| Cache | Redis via `@nestjs/cache-manager` + Keyv | ✅ |
+| Queue | BullMQ via `@nestjs/bullmq` | ✅ |
+| File storage | S3-compatible, AWS SDK v3 presigned URLs | ✅ |
+| Email | Resend | ✅ |
+| Realtime | Socket.IO via `@nestjs/websockets` | ✅ |
+| Logging | Nest logger, one JSON line per request | ✅ |
 | Payouts | Stripe Connect | 🚧 |
 
 ### Frontend 🚧
@@ -754,14 +927,20 @@ React Hook Form + Zod · Stripe.js Elements · Recharts · Vitest + Playwright
 ## Roadmap
 
 Ordered so that migrations with wide reach land before the client that would have to
-be rewritten around them. The schema work is done; infrastructure is next.
+be rewritten around them. The schema and infrastructure work is done; payouts are next.
 
-### Next — infrastructure
-- [ ] Redis cache for the public catalogue, invalidated on write
-- [ ] BullMQ queues for email, order processing and payouts
-- [ ] S3 / Cloudinary uploads for vendor and product media
-- [ ] `Notification` model + Socket.IO gateway for order and vendor-order status
-- [ ] Observability — structured logging, request ids, Sentry
+### Done — infrastructure
+- [x] Redis cache for the public catalogue, invalidated on write
+- [x] BullMQ queue for email
+- [x] S3-compatible uploads for product images
+- [x] `Notification` model + Socket.IO gateway for order and vendor-order status
+- [x] Structured logging and request ids
+
+### Next — infrastructure leftovers
+- [ ] Vendor logo upload (`Vendor.logoKey` exists)
+- [ ] End-to-end tests for notifications, uploads and the cache
+- [ ] Error tracking (Sentry)
+- [ ] A cleanup job for objects whose image row was deleted
 
 ### Then — payouts
 - [ ] Stripe Connect per vendor, with `VendorOrder.subtotal` as the payout unit
@@ -788,8 +967,9 @@ be rewritten around them. The schema work is done; infrastructure is next.
 | Neon | Managed PostgreSQL |
 | Railway / Render | NestJS API |
 | Vercel | 🚧 Next.js frontend |
-| Upstash | 🚧 Managed Redis |
-| Cloudinary | 🚧 Image storage |
+| Upstash / Redis Cloud | Managed Redis for the cache and BullMQ |
+| Cloudflare R2 / AWS S3 | Product images |
+| Resend | Transactional email |
 | Stripe | Payments · 🚧 Connect payouts |
 
 ### Checklist
@@ -798,6 +978,11 @@ be rewritten around them. The schema work is done; infrastructure is next.
 - [ ] `npx prisma migrate deploy` against the production database — never `db push`
 - [ ] Point the Stripe webhook at the production URL and set `STRIPE_WEBHOOK_SECRET`
 - [ ] Enable CORS for the production frontend origin
+- [ ] Set `REDIS_URL` — required before running more than one API instance
+- [ ] Allow `PUT` from the frontend origin in the bucket's CORS rules, or browser
+      uploads to the presigned URL will fail
+- [ ] Verify the sending domain in Resend and set `MAIL_FROM` to it
+- [ ] Make sure the WebSocket path `/notifications` is proxied with upgrade headers
 - [ ] Seed the species list
 - [ ] Approve the launch vendors, or the catalogue is empty
 - [ ] Error monitoring (Sentry)

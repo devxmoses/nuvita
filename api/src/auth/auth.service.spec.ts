@@ -19,7 +19,8 @@ describe('AuthService', () => {
   let service: AuthService;
   let users: { findByEmailWithPassword: jest.Mock; findOne: jest.Mock };
   let prisma: { refreshToken: Record<string, jest.Mock> };
-  let jwt: { sign: jest.Mock; verify: jest.Mock };
+  let jwt: { sign: jest.Mock; verify: jest.Mock; decode: jest.Mock };
+
 
   const STORED_USER = {
     id: 'u1',
@@ -46,6 +47,7 @@ describe('AuthService', () => {
         opts.secret === 'access-secret' ? 'ACCESS.TOKEN' : 'REFRESH.TOKEN',
       ),
       verify: jest.fn(),
+      decode: jest.fn(() => ({ exp: Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60 })),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -58,8 +60,9 @@ describe('AuthService', () => {
           provide: ConfigService,
           useValue: {
             get: jest.fn((k: string) =>
-              k === 'JWT_SECRET' ? 'access-secret' : 'refresh-secret',
+              ({ JWT_SECRET: 'access-secret', JWT_REFRESH_SECRET: 'refresh-secret' })[k],
             ),
+
           },
         },
       ],

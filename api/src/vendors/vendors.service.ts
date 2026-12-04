@@ -5,12 +5,17 @@ import { PrismaService } from '../prisma/prisma.service';
 import { slugify } from '../common/utils/slugify';
 import { FindVendorsQueryDto } from './dto/find-vendors-query.dto';
 import { paginate } from '../common/dto/paginated';
-
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { DomainEvent, VendorApprovedEvent } from '../events/domain-events';
+import { CacheService } from '../cache/cache.service';
+import { CacheNamespace } from '../cache/cache-keys';
 
 @Injectable()
 export class VendorsService {
   constructor(
-    private readonly prisma:PrismaService
+    private readonly prisma:PrismaService,
+    private readonly events:EventEmitter2,
+    private readonly cache:CacheService,
   ){}
   async create(ownerId:string,createVendorDto: CreateVendorDto) {
 
@@ -38,24 +43,24 @@ export class VendorsService {
 
     const where = {isApproved:true};
 
-    const [data, total] = await this.prisma.$transaction([
-      this.prisma.vendor.findMany({
-        where,
-        orderBy:{[sortBy]:order},
-        skip:(page-1)*limit,
-        take:limit,
-      }),
-      this.prisma.vendor.count({where}),
-    ]);
-
-    return paginate (data, total, page,limit);
-  }
-
-  async findOne(id: string) {
-    const vendor = await this.prisma.vendor.findUnique({where:{id}});
-    if(!vendor) throw new NotFoundException(`Vendor with ID ${id} not found`)
-    return vendor;
-
+    return this.cache.wrapList(
+      CacheNamespace.Vendors,
+      {page, limit, sortBy, order},
+      60,
+      async ()=>{
+        const [data, total] = await this.prisma.$transaction([
+          this.prisma.vendor.findMany({
+            where,
+            orderBy:{[sortBy]:order},
+            skip:(page-1)*limit,
+            take:limit,
+          }),
+          // the same `where`, or the total would count vendors the page omits
+          this.prisma.vendor.count({where}),
+        ]);
+        return paginate (data, total, page,limit);
+      },
+    );
   }
 
   findPending(){
@@ -70,18 +75,42 @@ export class VendorsService {
     const vendor = await this.findOne(id);
     if(vendor.isApproved) return vendor;
 
-    return this.prisma.vendor.update({
+    const approved = await this.prisma.vendor.update({
       where:{id},
       data:{isApproved:true, approvedAt:new Date()},
     });
+
+    this.events.emit(DomainEvent.VendorApproved, {
+      vendorId:approved.id,
+      vendorName:approved.name,
+      ownerId:approved.ownerId,
+    } satisfies VendorApprovedEvent);
+
+    await this.cache.invalidate(CacheNamespace.Vendors);
+    await this.cache.invalidate(CacheNamespace.Products);
+
+    return approved;
+
+
   }
 
   async revokeApproval(id:string){
     await this.findOne(id);
-    return this.prisma.vendor.update({
+    const revoked = await this.prisma.vendor.update({
       where:{id},
       data:{isApproved:false, approvedAt:null},
     });
+
+    await this.cache.invalidate(CacheNamespace.Vendors);
+    await this.cache.invalidate(CacheNamespace.Products);
+  }
+
+
+  async findOne(id: string) {
+    const vendor = await this.prisma.vendor.findUnique({where:{id}});
+    if(!vendor) throw new NotFoundException(`Vendor with ID ${id} not found`)
+    return vendor;
+
   }
 
   async update(id: string, updateVendorDto: UpdateVendorDto) {
