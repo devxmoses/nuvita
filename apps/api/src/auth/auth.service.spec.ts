@@ -144,13 +144,24 @@ describe('AuthService', () => {
 
     // A refresh token carrying role flags would let a demoted admin keep minting
     // admin access tokens for 7 days. It must carry nothing but the subject.
-    it('puts nothing but the subject in the refresh token', async () => {
+    it('puts nothing but the subject and a unique id in the refresh token', async () => {
       await service.login(USER);
 
       expect(jwt.sign).toHaveBeenCalledWith(
-        { sub: 'u1' },
+        { sub: 'u1', jti: expect.any(String) },
         { secret: 'refresh-secret', expiresIn: '7d' },
       );
+      // and specifically no role flags
+      const refreshPayload = jwt.sign.mock.calls.find(([, opts]) => opts.secret === 'refresh-secret')![0];
+      expect(Object.keys(refreshPayload).sort()).toEqual(['jti', 'sub']);
+    });
+
+    it('gives every refresh token a unique id, so two minted in the same second differ', async () => {
+      await service.login(USER);
+      await service.login(USER);
+
+      const jtis = jwt.sign.mock.calls.filter(([, opts]) => opts.secret === 'refresh-secret').map(([payload]) => payload.jti);
+      expect(new Set(jtis).size).toBe(2);
     });
 
     it('stores a sha256 hash of the refresh token, never the token itself', async () => {

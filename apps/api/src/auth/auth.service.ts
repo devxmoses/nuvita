@@ -48,8 +48,12 @@ export class AuthService {
             },
         );
 
+        // jti makes every refresh token unique. Without it, two tokens minted for
+        // the same user in the same second are byte-identical (same sub, iat, exp),
+        // so their hashes collide on the unique index - which happens whenever a
+        // page refreshes twice at once inside the grace window.
         const refreshToken = this.jwtService.sign(
-            { sub: user.id },
+            { sub: user.id, jti: crypto.randomUUID() },
             {
                 secret: this.configService.get<string>('JWT_REFRESH_SECRET'),
                 expiresIn: this.configService.get<JwtSignOptions['expiresIn']>('JWT_REFRESH_EXPIRATION_TIME') ?? '7d',
