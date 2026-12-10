@@ -3,7 +3,7 @@ import { UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as crypto from 'crypto';
-import { AuthService } from './auth.service';
+import { AuthService, REFRESH_REUSE_GRACE_MS } from './auth.service';
 import { UsersService } from '../users/users.service';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -39,6 +39,7 @@ describe('AuthService', () => {
         findUnique: jest.fn(),
         delete: jest.fn(),
         deleteMany: jest.fn().mockResolvedValue({ count: 1 }),
+        updateMany: jest.fn().mockResolvedValue({ count: 1 }),
       },
     };
     jwt = {
@@ -163,6 +164,16 @@ describe('AuthService', () => {
     });
   });
 
+  describe('login housekeeping', () => {
+    it("sweeps the user's own expired and long-exchanged rows", async () => {
+      await service.login({ id: 'u1', email: 'a@b.c', isAdmin: false, isVendor: false });
+
+      const { where } = prisma.refreshToken.deleteMany.mock.calls[0][0];
+      expect(where.userId).toBe('u1');
+      expect(where.OR).toHaveLength(2);
+    });
+  });
+
   describe('refresh', () => {
     const ROW = { id: 'rt1', userId: 'u1', expiresAt: new Date(Date.now() + 60_000) };
 
@@ -203,13 +214,16 @@ describe('AuthService', () => {
         refresh_token: 'REFRESH.TOKEN',
       });
 
-      // the presented token is consumed...
-      expect(prisma.refreshToken.deleteMany).toHaveBeenCalledWith({ where: { id: 'rt1' } });
+      // the presented token is marked exchanged, only if nobody beat us to it...
+      expect(prisma.refreshToken.updateMany).toHaveBeenCalledWith({
+        where: { id: 'rt1', revokedAt: null },
+        data: { revokedAt: expect.any(Date) },
+      });
       // ...and a replacement row is written
       expect(prisma.refreshToken.create).toHaveBeenCalled();
     });
 
-    // A verified JWT with no matching row can only mean it was already redeemed.
+    // A verified JWT with no matching row can only mean it was redeemed long ago.
     it('treats a verified token with no row as reuse and drops every session', async () => {
       prisma.refreshToken.findUnique.mockResolvedValue(null);
 
@@ -234,14 +248,42 @@ describe('AuthService', () => {
       });
     });
 
-    // Two requests racing with the same token: the DELETE matches for one of them
-    // and matches nothing for the other. The loser must get 401, not a 404 from P2025.
-    it('treats losing the consume race as reuse', async () => {
-      prisma.refreshToken.findUnique.mockResolvedValue(ROW);
-      prisma.refreshToken.deleteMany.mockResolvedValueOnce({ count: 0 });
+    // A page load fires several requests with the same expiring cookie. The ones
+    // that arrive second are not attackers and must not sign the user out.
+    it('serves a token exchanged moments ago with a fresh pair (grace window)', async () => {
+      prisma.refreshToken.findUnique.mockResolvedValue({
+        ...ROW, revokedAt: new Date(Date.now() - (REFRESH_REUSE_GRACE_MS - 2_000)),
+      });
+
+      await expect(service.refresh('REFRESH.TOKEN')).resolves.toEqual({
+        access_token: 'ACCESS.TOKEN',
+        refresh_token: 'REFRESH.TOKEN',
+      });
+      expect(prisma.refreshToken.deleteMany).not.toHaveBeenCalledWith({ where: { userId: 'u1' } });
+    });
+
+    it('treats a token exchanged before the grace window as reuse', async () => {
+      prisma.refreshToken.findUnique.mockResolvedValue({
+        ...ROW, revokedAt: new Date(Date.now() - (REFRESH_REUSE_GRACE_MS + 5_000)),
+      });
 
       await expect(service.refresh('REFRESH.TOKEN')).rejects.toThrow(/reuse detected/);
+      expect(prisma.refreshToken.deleteMany).toHaveBeenCalledWith({ where: { userId: 'u1' } });
       expect(prisma.refreshToken.create).not.toHaveBeenCalled();
+    });
+
+    // Two requests racing between the read and the write: the conditional update
+    // matches for one and not the other. The loser is inside the grace window by
+    // definition, so it is served rather than treated as theft.
+    it('serves the loser of the exchange race too', async () => {
+      prisma.refreshToken.findUnique.mockResolvedValue(ROW);
+      prisma.refreshToken.updateMany.mockResolvedValueOnce({ count: 0 });
+
+      await expect(service.refresh('REFRESH.TOKEN')).resolves.toEqual({
+        access_token: 'ACCESS.TOKEN',
+        refresh_token: 'REFRESH.TOKEN',
+      });
+      expect(prisma.refreshToken.deleteMany).not.toHaveBeenCalledWith({ where: { userId: 'u1' } });
     });
 
     it('never calls the throwing delete(), which would surface as a 404', async () => {
