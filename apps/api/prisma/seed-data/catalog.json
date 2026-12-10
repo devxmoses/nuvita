@@ -1,0 +1,4391 @@
+{
+ "source": "Converted from the nva storefront prototype (assets/js/data.js). Photos are hosted on Unsplash.",
+ "markets": [
+  {
+   "key": "human",
+   "slug": "food-wellness",
+   "name": "Food & Wellness",
+   "shortName": "Food & Wellness",
+   "blurb": "Groceries, drinks, supplements and everyday wellness.",
+   "icon": "leaf",
+   "imageUrl": "https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=1200&q=70&auto=format&fit=crop",
+   "position": 0
+  },
+  {
+   "key": "pets",
+   "slug": "pets",
+   "name": "Pets",
+   "shortName": "Pets",
+   "blurb": "Nutrition, care and comfort for companion animals.",
+   "icon": "paw",
+   "imageUrl": "https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=1200&q=70&auto=format&fit=crop",
+   "position": 1
+  },
+  {
+   "key": "livestock",
+   "slug": "livestock-farm",
+   "name": "Livestock & Farm",
+   "shortName": "Farm",
+   "blurb": "Feed, animal health, poultry, fishery and inputs for working farms.",
+   "icon": "barn",
+   "imageUrl": "https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=1200&q=70&auto=format&fit=crop",
+   "position": 2
+  },
+  {
+   "key": "equipment",
+   "slug": "equipment",
+   "name": "Equipment",
+   "shortName": "Equipment",
+   "blurb": "Health, veterinary and agricultural equipment.",
+   "icon": "stethoscope",
+   "imageUrl": "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=1200&q=70&auto=format&fit=crop",
+   "position": 3
+  }
+ ],
+ "categories": [
+  {
+   "slug": "groceries",
+   "name": "Food & Groceries",
+   "market": "food-wellness",
+   "position": 0,
+   "description": "Fresh produce, bakery, pantry staples and dairy from farms you can name.",
+   "imageUrl": "https://images.unsplash.com/photo-1542838132-92c53300491e?w=600&q=70&auto=format&fit=crop",
+   "featured": false,
+   "filters": [
+    {
+     "key": "diet",
+     "label": "Dietary",
+     "options": [
+      "Organic",
+      "Vegan",
+      "Gluten-free",
+      "Local"
+     ]
+    }
+   ],
+   "subs": [
+    "Fresh produce",
+    "Bakery",
+    "Pantry staples",
+    "Dairy & eggs",
+    "Oils & spices"
+   ]
+  },
+  {
+   "slug": "beverages",
+   "name": "Beverages",
+   "market": "food-wellness",
+   "position": 1,
+   "description": "Small-batch coffee, loose-leaf tea, cold-pressed juice and water.",
+   "imageUrl": "https://images.unsplash.com/photo-1622597467836-f3285f2131b8?w=600&q=70&auto=format&fit=crop",
+   "featured": false,
+   "filters": [
+    {
+     "key": "diet",
+     "label": "Dietary",
+     "options": [
+      "Organic",
+      "No added sugar",
+      "Caffeine-free"
+     ]
+    }
+   ],
+   "subs": [
+    "Coffee",
+    "Tea",
+    "Juices & smoothies",
+    "Water"
+   ]
+  },
+  {
+   "slug": "nutrition",
+   "name": "Nutrition & Supplements",
+   "market": "food-wellness",
+   "position": 2,
+   "description": "Third-party tested vitamins, protein, minerals and herbal supplements.",
+   "imageUrl": "https://images.unsplash.com/photo-1607619056574-7b8d3ee536b2?w=600&q=70&auto=format&fit=crop",
+   "featured": false,
+   "filters": [
+    {
+     "key": "form",
+     "label": "Form",
+     "options": [
+      "Capsule",
+      "Powder",
+      "Gummy",
+      "Liquid"
+     ]
+    },
+    {
+     "key": "diet",
+     "label": "Dietary",
+     "options": [
+      "Vegan",
+      "Gluten-free",
+      "Third-party tested"
+     ]
+    }
+   ],
+   "subs": [
+    "Vitamins",
+    "Protein",
+    "Minerals",
+    "Herbal"
+   ]
+  },
+  {
+   "slug": "wellness",
+   "name": "Personal Wellness",
+   "market": "food-wellness",
+   "position": 3,
+   "description": "Skincare, fitness and sleep essentials for everyday wellbeing.",
+   "imageUrl": "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=600&q=70&auto=format&fit=crop",
+   "featured": false,
+   "filters": [
+    {
+     "key": "concern",
+     "label": "Concern",
+     "options": [
+      "Hydration",
+      "Recovery",
+      "Sensitive skin",
+      "Mobility"
+     ]
+    }
+   ],
+   "subs": [
+    "Skincare",
+    "Fitness",
+    "Sleep & recovery"
+   ]
+  },
+  {
+   "slug": "pets",
+   "name": "Pet Supplies",
+   "market": "pets",
+   "position": 4,
+   "description": "Vet-formulated food, treats, toys and grooming for dogs and cats.",
+   "imageUrl": "https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=600&q=70&auto=format&fit=crop",
+   "featured": false,
+   "filters": [
+    {
+     "key": "species",
+     "label": "Pet",
+     "options": [
+      "Dog",
+      "Cat"
+     ]
+    },
+    {
+     "key": "stage",
+     "label": "Life stage",
+     "options": [
+      "Puppy / Kitten",
+      "Adult",
+      "Senior"
+     ]
+    }
+   ],
+   "subs": [
+    "Dog food",
+    "Cat food",
+    "Treats",
+    "Toys & accessories",
+    "Health & grooming"
+   ]
+  },
+  {
+   "slug": "livestock",
+   "name": "Livestock Supplies",
+   "market": "livestock-farm",
+   "position": 5,
+   "description": "Rations, minerals and supplies for cattle, goats, sheep, horses and pigs.",
+   "imageUrl": "https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=600&q=70&auto=format&fit=crop",
+   "featured": false,
+   "filters": [
+    {
+     "key": "species",
+     "label": "Species",
+     "options": [
+      "Cattle",
+      "Goats & sheep",
+      "Horses",
+      "Pigs"
+     ]
+    },
+    {
+     "key": "pack",
+     "label": "Pack size",
+     "options": [
+      "Under 25 kg",
+      "25 kg +",
+      "Bulk / pallet"
+     ]
+    }
+   ],
+   "subs": [
+    "Cattle feed",
+    "Goats & sheep",
+    "Equine",
+    "Minerals & licks"
+   ]
+  },
+  {
+   "slug": "veterinary",
+   "name": "Veterinary Products",
+   "market": "livestock-farm",
+   "position": 6,
+   "description": "Parasite control, vaccines, wound care and supplements from licensed distributors.",
+   "imageUrl": "https://images.unsplash.com/photo-1628009368231-7bb7cfcb0def?w=600&q=70&auto=format&fit=crop",
+   "featured": false,
+   "filters": [
+    {
+     "key": "species",
+     "label": "Species",
+     "options": [
+      "Dog",
+      "Cat",
+      "Cattle",
+      "Poultry",
+      "Goats & sheep",
+      "Horses"
+     ]
+    },
+    {
+     "key": "rx",
+     "label": "Dispensing",
+     "options": [
+      "Over the counter",
+      "Prescription (Rx)"
+     ]
+    }
+   ],
+   "subs": [
+    "Parasite control",
+    "Vaccines & biologics",
+    "Wound care",
+    "Supplements"
+   ]
+  },
+  {
+   "slug": "agriculture",
+   "name": "Agricultural Products",
+   "market": "livestock-farm",
+   "position": 7,
+   "description": "Seed, fertiliser, soil and crop protection for growers.",
+   "imageUrl": "https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?w=600&q=70&auto=format&fit=crop",
+   "featured": false,
+   "filters": [
+    {
+     "key": "crop",
+     "label": "Crop",
+     "options": [
+      "Vegetables",
+      "Cereals",
+      "Pasture",
+      "Orchard"
+     ]
+    },
+    {
+     "key": "diet",
+     "label": "Certification",
+     "options": [
+      "OMRI listed",
+      "Organic"
+     ]
+    }
+   ],
+   "subs": [
+    "Seeds",
+    "Fertilisers",
+    "Soil & compost",
+    "Crop protection"
+   ]
+  },
+  {
+   "slug": "poultry",
+   "name": "Poultry",
+   "market": "livestock-farm",
+   "position": 8,
+   "description": "Feed, live birds, health products and housing for flocks of any size.",
+   "imageUrl": "https://images.unsplash.com/photo-1563409236340-c174b51cbb81?w=600&q=70&auto=format&fit=crop",
+   "featured": true,
+   "filters": [
+    {
+     "key": "bird",
+     "label": "Bird type",
+     "options": [
+      "Layers",
+      "Broilers",
+      "Ducks",
+      "Turkeys"
+     ]
+    },
+    {
+     "key": "pack",
+     "label": "Pack size",
+     "options": [
+      "Under 25 kg",
+      "25 kg +"
+     ]
+    }
+   ],
+   "subs": [
+    "Poultry feed",
+    "Live birds",
+    "Health & supplements",
+    "Housing & equipment"
+   ]
+  },
+  {
+   "slug": "fishery",
+   "name": "Fishery",
+   "market": "livestock-farm",
+   "position": 9,
+   "description": "Feed, fingerlings and water-quality products for fish farmers.",
+   "imageUrl": "https://images.unsplash.com/photo-1498654200943-1088dd4438ae?w=600&q=70&auto=format&fit=crop",
+   "featured": true,
+   "filters": [
+    {
+     "key": "fish",
+     "label": "Fish species",
+     "options": [
+      "Tilapia",
+      "Catfish",
+      "Trout",
+      "Carp"
+     ]
+    },
+    {
+     "key": "pack",
+     "label": "Pack size",
+     "options": [
+      "Under 25 kg",
+      "25 kg +"
+     ]
+    }
+   ],
+   "subs": [
+    "Fish feed",
+    "Fingerlings",
+    "Pond & water quality",
+    "Equipment"
+   ]
+  },
+  {
+   "slug": "health-equipment",
+   "name": "Health & Wellness Equipment",
+   "market": "equipment",
+   "position": 10,
+   "description": "Monitoring, fitness and first-aid equipment, clinically validated.",
+   "imageUrl": "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=600&q=70&auto=format&fit=crop",
+   "featured": false,
+   "filters": [
+    {
+     "key": "power",
+     "label": "Power",
+     "options": [
+      "Battery",
+      "Mains",
+      "Manual"
+     ]
+    },
+    {
+     "key": "cert",
+     "label": "Certification",
+     "options": [
+      "FDA cleared",
+      "Clinically validated"
+     ]
+    }
+   ],
+   "subs": [
+    "Monitoring",
+    "Fitness equipment",
+    "First aid"
+   ]
+  },
+  {
+   "slug": "farm-equipment",
+   "name": "Veterinary & Farm Equipment",
+   "market": "equipment",
+   "position": 11,
+   "description": "Veterinary instruments, dairy, watering and feeding equipment for the yard.",
+   "imageUrl": "https://images.unsplash.com/photo-1592982537447-7440770cbfc9?w=600&q=70&auto=format&fit=crop",
+   "featured": false,
+   "filters": [
+    {
+     "key": "power",
+     "label": "Power",
+     "options": [
+      "Battery",
+      "Mains",
+      "Manual",
+      "Solar"
+     ]
+    },
+    {
+     "key": "species",
+     "label": "Use with",
+     "options": [
+      "Cattle",
+      "Poultry",
+      "Goats & sheep",
+      "Horses",
+      "Dog",
+      "Cat"
+     ]
+    }
+   ],
+   "subs": [
+    "Veterinary instruments",
+    "Dairy equipment",
+    "Watering & feeding",
+    "Tools"
+   ]
+  }
+ ],
+ "zones": {
+  "bay": {
+   "name": "Bay Area",
+   "state": "CA",
+   "cities": [
+    "Oakland",
+    "San Francisco",
+    "Berkeley",
+    "San Jose",
+    "Palo Alto"
+   ]
+  },
+  "north": {
+   "name": "North Bay & Sacramento",
+   "state": "CA",
+   "cities": [
+    "Petaluma",
+    "Santa Rosa",
+    "Sacramento",
+    "Davis",
+    "Napa"
+   ]
+  },
+  "valley": {
+   "name": "Central Valley",
+   "state": "CA",
+   "cities": [
+    "Fresno",
+    "Modesto",
+    "Stockton",
+    "Merced",
+    "Visalia"
+   ]
+  },
+  "oregon": {
+   "name": "Oregon",
+   "state": "OR",
+   "cities": [
+    "Portland",
+    "Eugene",
+    "Salem"
+   ]
+  }
+ },
+ "vendors": [
+  {
+   "key": "greenhollow",
+   "name": "Greenhollow Farm Co.",
+   "tagline": "Certified-organic produce, picked the morning it ships.",
+   "city": "Sacramento, CA",
+   "approved": true,
+   "since": 2016,
+   "brandColor": "#1f4d3a",
+   "coverImageUrl": "https://images.unsplash.com/photo-1464226184884-fa280b87c399?w=1400&q=70&auto=format&fit=crop",
+   "zones": [
+    "bay",
+    "north",
+    "valley"
+   ],
+   "fee": 499,
+   "freeAbove": 4500,
+   "description": "Certified-organic produce, picked the morning it ships. Serving Bay Area, North Bay & Sacramento, Central Valley since 2016. Typical response < 1 hr, 98.7% of orders fulfilled on time."
+  },
+  {
+   "key": "northline",
+   "name": "Northline Roasters",
+   "tagline": "Small-batch coffee and loose-leaf tea, roasted weekly.",
+   "city": "Portland, OR",
+   "approved": true,
+   "since": 2014,
+   "brandColor": "#5b3a24",
+   "coverImageUrl": "https://images.unsplash.com/photo-1559056199-641a0ac8b55e?w=1400&q=70&auto=format&fit=crop",
+   "zones": [
+    "bay",
+    "north",
+    "valley",
+    "oregon"
+   ],
+   "fee": 550,
+   "freeAbove": 4000,
+   "description": "Small-batch coffee and loose-leaf tea, roasted weekly. Serving Bay Area, North Bay & Sacramento, Central Valley, Oregon since 2014. Typical response 2 hrs, 99.1% of orders fulfilled on time."
+  },
+  {
+   "key": "vitalis",
+   "name": "Vitalis Apothecary",
+   "tagline": "Third-party tested supplements and clean skincare.",
+   "city": "San Francisco, CA",
+   "approved": true,
+   "since": 2018,
+   "brandColor": "#3c3a6b",
+   "coverImageUrl": "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=1400&q=70&auto=format&fit=crop",
+   "zones": [
+    "bay",
+    "north",
+    "valley",
+    "oregon"
+   ],
+   "fee": 399,
+   "freeAbove": 3500,
+   "description": "Third-party tested supplements and clean skincare. Serving Bay Area, North Bay & Sacramento, Central Valley, Oregon since 2018. Typical response < 1 hr, 99.4% of orders fulfilled on time."
+  },
+  {
+   "key": "pawsfield",
+   "name": "Pawsfield Pet Supply",
+   "tagline": "Vet-formulated nutrition for dogs and cats.",
+   "city": "Oakland, CA",
+   "approved": true,
+   "since": 2017,
+   "brandColor": "#4c5fc4",
+   "coverImageUrl": "https://images.unsplash.com/photo-1548199973-03cce0bbc87b?w=1400&q=70&auto=format&fit=crop",
+   "zones": [
+    "bay",
+    "north"
+   ],
+   "fee": 450,
+   "freeAbove": 4900,
+   "description": "Vet-formulated nutrition for dogs and cats. Serving Bay Area, North Bay & Sacramento since 2017. Typical response < 1 hr, 98.2% of orders fulfilled on time."
+  },
+  {
+   "key": "ridgeway",
+   "name": "Ridgeway Feed & Livestock",
+   "tagline": "Feed mill direct: rations, minerals and poultry supplies.",
+   "city": "Fresno, CA",
+   "approved": true,
+   "since": 1998,
+   "brandColor": "#7a5a12",
+   "coverImageUrl": "https://images.unsplash.com/photo-1570042225831-d98fa7577f1e?w=1400&q=70&auto=format&fit=crop",
+   "zones": [
+    "north",
+    "valley"
+   ],
+   "fee": 1400,
+   "freeAbove": 30000,
+   "description": "Feed mill direct: rations, minerals and poultry supplies. Serving North Bay & Sacramento, Central Valley since 1998. Typical response 3 hrs, 96.8% of orders fulfilled on time."
+  },
+  {
+   "key": "meridian",
+   "name": "Meridian Animal Health",
+   "tagline": "Licensed veterinary distributor for companion and farm animals.",
+   "city": "Davis, CA",
+   "approved": true,
+   "since": 2009,
+   "brandColor": "#0e6b80",
+   "coverImageUrl": "https://images.unsplash.com/photo-1628009368231-7bb7cfcb0def?w=1400&q=70&auto=format&fit=crop",
+   "zones": [
+    "bay",
+    "north",
+    "valley"
+   ],
+   "fee": 699,
+   "freeAbove": 7500,
+   "description": "Licensed veterinary distributor for companion and farm animals. Serving Bay Area, North Bay & Sacramento, Central Valley since 2009. Typical response 1 hr, 99.6% of orders fulfilled on time."
+  },
+  {
+   "key": "terra",
+   "name": "Terra Agronomics",
+   "tagline": "Seed, soil and nutrition programmes for growers.",
+   "city": "Modesto, CA",
+   "approved": true,
+   "since": 2011,
+   "brandColor": "#57702a",
+   "coverImageUrl": "https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=1400&q=70&auto=format&fit=crop",
+   "zones": [
+    "north",
+    "valley",
+    "bay"
+   ],
+   "fee": 900,
+   "freeAbove": 15000,
+   "description": "Seed, soil and nutrition programmes for growers. Serving North Bay & Sacramento, Central Valley, Bay Area since 2011. Typical response 4 hrs, 97.5% of orders fulfilled on time."
+  },
+  {
+   "key": "corvel",
+   "name": "Corvel Medical & Fitness",
+   "tagline": "Clinically validated home health and training equipment.",
+   "city": "San Jose, CA",
+   "approved": true,
+   "since": 2015,
+   "brandColor": "#24485b",
+   "coverImageUrl": "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=1400&q=70&auto=format&fit=crop",
+   "zones": [
+    "bay",
+    "north",
+    "valley",
+    "oregon"
+   ],
+   "fee": 750,
+   "freeAbove": 9900,
+   "description": "Clinically validated home health and training equipment. Serving Bay Area, North Bay & Sacramento, Central Valley, Oregon since 2015. Typical response 2 hrs, 98% of orders fulfilled on time."
+  },
+  {
+   "key": "sunrise",
+   "name": "Sunrise Poultry Supply",
+   "tagline": "Feed, birds and hatching gear for backyard flocks and egg farms.",
+   "city": "Petaluma, CA",
+   "approved": true,
+   "since": 2006,
+   "brandColor": "#7a4b12",
+   "coverImageUrl": "https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?w=1400&q=70&auto=format&fit=crop",
+   "zones": [
+    "north",
+    "bay",
+    "valley"
+   ],
+   "fee": 900,
+   "freeAbove": 15000,
+   "description": "Feed, birds and hatching gear for backyard flocks and egg farms. Serving North Bay & Sacramento, Bay Area, Central Valley since 2006. Typical response 1 hr, 98.4% of orders fulfilled on time."
+  },
+  {
+   "key": "bluewater",
+   "name": "Bluewater Aquafarm Supply",
+   "tagline": "Feed, fingerlings and pond equipment for fish farmers.",
+   "city": "Stockton, CA",
+   "approved": true,
+   "since": 2012,
+   "brandColor": "#1d5c8c",
+   "coverImageUrl": "https://images.unsplash.com/photo-1439066615861-d1af74d74000?w=1400&q=70&auto=format&fit=crop",
+   "zones": [
+    "valley",
+    "north",
+    "bay"
+   ],
+   "fee": 1100,
+   "freeAbove": 20000,
+   "description": "Feed, fingerlings and pond equipment for fish farmers. Serving Central Valley, North Bay & Sacramento, Bay Area since 2012. Typical response 2 hrs, 97.8% of orders fulfilled on time."
+  },
+  {
+   "key": "fieldline",
+   "name": "Fieldline Equipment",
+   "tagline": "Dairy, watering and veterinary instruments built for the yard.",
+   "city": "Stockton, CA",
+   "approved": false,
+   "since": 2003,
+   "brandColor": "#3d4a3f",
+   "coverImageUrl": "https://images.unsplash.com/photo-1560493676-04071c5f467b?w=1400&q=70&auto=format&fit=crop",
+   "zones": [
+    "north",
+    "valley"
+   ],
+   "fee": 1200,
+   "freeAbove": 25000,
+   "description": "Dairy, watering and veterinary instruments built for the yard. Serving North Bay & Sacramento, Central Valley since 2003. Typical response 6 hrs, 95.9% of orders fulfilled on time."
+  }
+ ],
+ "products": [
+  {
+   "key": "p101",
+   "name": "Seasonal Organic Vegetable Box",
+   "brand": "Greenhollow",
+   "vendor": "greenhollow",
+   "category": "groceries",
+   "sub": "Fresh produce",
+   "kind": "FOOD",
+   "price": 3200,
+   "compareAtPrice": 3800,
+   "unit": "box",
+   "stock": 46,
+   "badges": [
+    "Organic"
+   ],
+   "attributes": {
+    "diet": [
+     "Organic",
+     "Vegan",
+     "Local"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Origin": "Greenhollow Farm, Sacramento Valley",
+     "Certification": "CCOF Organic",
+     "Storage": "Refrigerate leafy greens on arrival",
+     "Shelf life": "5–9 days, item dependent"
+    },
+    "usage": "Box contents are listed in your order confirmation the morning of dispatch, with recipe cards for two of the items."
+   },
+   "description": "A rotating selection of 10–12 certified-organic vegetables harvested within 24 hours of dispatch. Contents follow the season; this week includes heirloom carrots, Lacinato kale, spinach, bitter melon, Padrón peppers and new potatoes.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "HUMAN"
+   ],
+   "species": [],
+   "images": [
+    "https://images.unsplash.com/photo-1464226184884-fa280b87c399?w=1000&q=70&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1573246123716-6b1782bfc499?w=1000&q=70&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1576045057995-568f588f82fb?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [
+    {
+     "name": "Small · 6–8 items",
+     "price": 2400
+    },
+    {
+     "name": "Standard · 10–12 items",
+     "price": 3200
+    },
+    {
+     "name": "Family · 16–18 items",
+     "price": 4400
+    }
+   ],
+   "popularity": 3120,
+   "rating": 4.9
+  },
+  {
+   "key": "p102",
+   "name": "Heritage Wheat Sourdough, 900 g",
+   "brand": "Hollow Bakehouse",
+   "vendor": "greenhollow",
+   "category": "groceries",
+   "sub": "Bakery",
+   "kind": "FOOD",
+   "price": 850,
+   "compareAtPrice": null,
+   "unit": "loaf",
+   "stock": 22,
+   "badges": [
+    "Baked today"
+   ],
+   "attributes": {
+    "diet": [
+     "Vegan",
+     "Local"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Weight": "900 g",
+     "Best before": "4 days from bake",
+     "Storage": "Cool, dry place; freezes well"
+    },
+    "nutrition": {
+     "per": "100 g",
+     "rows": [
+      [
+       "Energy",
+       "245 kcal"
+      ],
+      [
+       "Fat",
+       "1.2 g"
+      ],
+      [
+       "Carbohydrate",
+       "48 g"
+      ],
+      [
+       "of which sugars",
+       "1.1 g"
+      ],
+      [
+       "Fibre",
+       "4.3 g"
+      ],
+      [
+       "Protein",
+       "9.1 g"
+      ],
+      [
+       "Salt",
+       "1.0 g"
+      ]
+     ]
+    },
+    "ingredients": "Stone-milled wheat flour (Sonora, Red Fife), water, sea salt, natural sourdough culture.",
+    "allergens": "Contains wheat (gluten). Made in a kitchen that handles sesame."
+   },
+   "description": "Naturally leavened over 36 hours using stone-milled heritage wheat. Crackling crust, open crumb and a mild tang.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "HUMAN"
+   ],
+   "species": [],
+   "images": [
+    "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=1000&q=70&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1608198093002-ad4e005484ec?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 1890,
+   "rating": 4.8
+  },
+  {
+   "key": "p103",
+   "name": "Cold-Pressed Arbequina Olive Oil, 500 ml",
+   "brand": "Valle Oro",
+   "vendor": "greenhollow",
+   "category": "groceries",
+   "sub": "Oils & spices",
+   "kind": "FOOD",
+   "price": 2100,
+   "compareAtPrice": null,
+   "unit": "bottle",
+   "stock": 64,
+   "badges": [],
+   "attributes": {
+    "diet": [
+     "Organic",
+     "Vegan",
+     "Gluten-free"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Harvest": "October 2026",
+     "Acidity": "0.18%",
+     "Origin": "Capay Valley, CA"
+    },
+    "nutrition": {
+     "per": "15 ml",
+     "rows": [
+      [
+       "Energy",
+       "120 kcal"
+      ],
+      [
+       "Fat",
+       "14 g"
+      ],
+      [
+       "of which saturates",
+       "2 g"
+      ],
+      [
+       "Polyphenols",
+       "412 mg/kg"
+      ]
+     ]
+    },
+    "ingredients": "100% extra virgin olive oil (Arbequina)."
+   },
+   "description": "Early-harvest extra virgin olive oil, milled within four hours of picking. Green apple and almond with a peppery finish.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "HUMAN"
+   ],
+   "species": [],
+   "images": [
+    "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [
+    {
+     "name": "500 ml",
+     "price": 2100
+    },
+    {
+     "name": "1 L",
+     "price": 3600
+    },
+    {
+     "name": "3 L tin",
+     "price": 9200
+    }
+   ],
+   "popularity": 940,
+   "rating": 4.9
+  },
+  {
+   "key": "p104",
+   "name": "Pasture-Raised Eggs, Dozen",
+   "brand": "Greenhollow",
+   "vendor": "greenhollow",
+   "category": "groceries",
+   "sub": "Dairy & eggs",
+   "kind": "FOOD",
+   "price": 925,
+   "compareAtPrice": null,
+   "unit": "dozen",
+   "stock": 80,
+   "badges": [
+    "Bestseller"
+   ],
+   "attributes": {
+    "diet": [
+     "Organic",
+     "Local",
+     "Gluten-free"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Grade": "AA, Large",
+     "Hen welfare": "Certified Humane, Pasture Raised",
+     "Storage": "Refrigerate below 5 °C"
+    },
+    "nutrition": {
+     "per": "1 large egg (50 g)",
+     "rows": [
+      [
+       "Energy",
+       "72 kcal"
+      ],
+      [
+       "Fat",
+       "4.8 g"
+      ],
+      [
+       "Protein",
+       "6.3 g"
+      ],
+      [
+       "Vitamin D",
+       "1.1 µg"
+      ]
+     ]
+    },
+    "allergens": "Contains egg."
+   },
+   "description": "From hens rotated across 40 acres of pasture with mobile coops. Deep-orange yolks, packed within 48 hours of lay.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "HUMAN"
+   ],
+   "species": [],
+   "images": [
+    "https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 5210,
+   "rating": 4.9
+  },
+  {
+   "key": "p105",
+   "name": "Whole Spice Collection, 8 Jars",
+   "brand": "Saffron Road Co.",
+   "vendor": "greenhollow",
+   "category": "groceries",
+   "sub": "Oils & spices",
+   "kind": "FOOD",
+   "price": 3400,
+   "compareAtPrice": 4200,
+   "unit": "set",
+   "stock": 18,
+   "badges": [],
+   "attributes": {
+    "diet": [
+     "Vegan",
+     "Gluten-free",
+     "Organic"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Jars": "8 × 60 g",
+     "Packaging": "Recyclable glass, aluminium lids"
+    },
+    "ingredients": "Single-origin whole spices. No additives or anti-caking agents."
+   },
+   "description": "Cumin, coriander, fennel, black mustard, fenugreek, Kashmiri chilli, cardamom and cloves, whole for toasting and grinding fresh.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "HUMAN"
+   ],
+   "species": [],
+   "images": [
+    "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 410,
+   "rating": 4.7
+  },
+  {
+   "key": "p106",
+   "name": "Fuji Apples, 2 kg Bag",
+   "brand": "Greenhollow",
+   "vendor": "greenhollow",
+   "category": "groceries",
+   "sub": "Fresh produce",
+   "kind": "FOOD",
+   "price": 780,
+   "compareAtPrice": null,
+   "unit": "bag",
+   "stock": 120,
+   "badges": [],
+   "attributes": {
+    "diet": [
+     "Organic",
+     "Vegan",
+     "Local"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Origin": "Placer County, CA"
+    },
+    "nutrition": {
+     "per": "1 medium apple",
+     "rows": [
+      [
+       "Energy",
+       "95 kcal"
+      ],
+      [
+       "Carbohydrate",
+       "25 g"
+      ],
+      [
+       "Fibre",
+       "4.4 g"
+      ],
+      [
+       "Vitamin C",
+       "8.4 mg"
+      ]
+     ]
+    }
+   },
+   "description": "Crisp, sweet Fujis from Sierra foothill orchards. Picked at full colour and kept in controlled-atmosphere storage.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "HUMAN"
+   ],
+   "species": [],
+   "images": [
+    "https://images.unsplash.com/photo-1567306226416-28f0efdc88ce?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 2280,
+   "rating": 4.6
+  },
+  {
+   "key": "p201",
+   "name": "Highland Single-Origin Coffee, Whole Bean",
+   "brand": "Northline",
+   "vendor": "northline",
+   "category": "beverages",
+   "sub": "Coffee",
+   "kind": "BEVERAGE",
+   "price": 1800,
+   "compareAtPrice": null,
+   "unit": "bag",
+   "stock": 140,
+   "badges": [
+    "Roasted weekly"
+   ],
+   "attributes": {
+    "diet": [
+     "Organic"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Origin": "Guji, Ethiopia",
+     "Altitude": "1,950–2,200 m",
+     "Process": "Washed",
+     "Roast": "Light-medium",
+     "Roast date": "Printed on bag; ships within 4 days of roast"
+    }
+   },
+   "description": "Washed Ethiopian heirloom varietals from the Guji zone. Bergamot, stone fruit and a honeyed finish. Roasted light-medium for filter.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "HUMAN"
+   ],
+   "species": [],
+   "images": [
+    "https://images.unsplash.com/photo-1559056199-641a0ac8b55e?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [
+    {
+     "name": "340 g · Whole bean",
+     "price": 1800
+    },
+    {
+     "name": "340 g · Espresso",
+     "price": 1800
+    },
+    {
+     "name": "340 g · Filter",
+     "price": 1800
+    },
+    {
+     "name": "340 g · French press",
+     "price": 1800
+    },
+    {
+     "name": "1 kg · Whole bean",
+     "price": 4600
+    },
+    {
+     "name": "1 kg · Espresso",
+     "price": 4600
+    },
+    {
+     "name": "1 kg · Filter",
+     "price": 4600
+    },
+    {
+     "name": "1 kg · French press",
+     "price": 4600
+    }
+   ],
+   "popularity": 2670,
+   "rating": 4.9
+  },
+  {
+   "key": "p202",
+   "name": "Ceremonial Loose-Leaf Tea Sampler",
+   "brand": "Northline",
+   "vendor": "northline",
+   "category": "beverages",
+   "sub": "Tea",
+   "kind": "BEVERAGE",
+   "price": 2600,
+   "compareAtPrice": 3200,
+   "unit": "set",
+   "stock": 35,
+   "badges": [],
+   "attributes": {
+    "diet": [
+     "Organic",
+     "No added sugar"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Contents": "5 × 50 g tins",
+     "Caffeine": "3 caffeinated · 2 caffeine-free"
+    },
+    "usage": "Brewing guide included: water temperature and steep time for each tea.",
+    "ingredients": "Varies by tin. Full ingredient list printed on each."
+   },
+   "description": "Five 50 g tins: Darjeeling first flush, Hōjicha, Tie Guan Yin, rooibos with orange peel and a mountain-herb blend.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "HUMAN"
+   ],
+   "species": [],
+   "images": [
+    "https://images.unsplash.com/photo-1615485500704-8e990f9900f7?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 780,
+   "rating": 4.8
+  },
+  {
+   "key": "p203",
+   "name": "Cold-Pressed Valencia Orange Juice, 6-Pack",
+   "brand": "Greenhollow",
+   "vendor": "greenhollow",
+   "category": "beverages",
+   "sub": "Juices & smoothies",
+   "kind": "BEVERAGE",
+   "price": 1950,
+   "compareAtPrice": null,
+   "unit": "6 × 330 ml",
+   "stock": 30,
+   "badges": [
+    "Chilled"
+   ],
+   "attributes": {
+    "diet": [
+     "Organic",
+     "No added sugar",
+     "Caffeine-free"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Shelf life": "5 days refrigerated",
+     "Delivery": "Insulated, chilled packaging"
+    },
+    "nutrition": {
+     "per": "330 ml",
+     "rows": [
+      [
+       "Energy",
+       "148 kcal"
+      ],
+      [
+       "Carbohydrate",
+       "34 g"
+      ],
+      [
+       "of which sugars",
+       "28 g (naturally occurring)"
+      ],
+      [
+       "Vitamin C",
+       "165 mg"
+      ]
+     ]
+    },
+    "ingredients": "100% Valencia orange juice."
+   },
+   "description": "Pressed the morning it ships and never heated. Unfiltered, with pulp.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "HUMAN"
+   ],
+   "species": [],
+   "images": [
+    "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=1000&q=70&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1603569283847-aa295f0d016a?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 1340,
+   "rating": 4.7
+  },
+  {
+   "key": "p204",
+   "name": "Green Recovery Smoothie Kit, 4 Servings",
+   "brand": "Vitalis Kitchen",
+   "vendor": "vitalis",
+   "category": "beverages",
+   "sub": "Juices & smoothies",
+   "kind": "BEVERAGE",
+   "price": 2400,
+   "compareAtPrice": null,
+   "unit": "kit",
+   "stock": 0,
+   "badges": [],
+   "attributes": {
+    "diet": [
+     "Vegan",
+     "No added sugar",
+     "Caffeine-free"
+    ]
+   },
+   "details": {
+    "nutrition": {
+     "per": "Serving",
+     "rows": [
+      [
+       "Energy",
+       "210 kcal"
+      ],
+      [
+       "Protein",
+       "7 g"
+      ],
+      [
+       "Fibre",
+       "8 g"
+      ]
+     ]
+    },
+    "ingredients": "Spinach, mango, avocado, banana, ginger, hemp seed, lime.",
+    "restock": "Dec 9"
+   },
+   "description": "Frozen portions of spinach, mango, avocado, ginger and hemp seed. Blend with 300 ml of any liquid.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "HUMAN"
+   ],
+   "species": [],
+   "images": [
+    "https://images.unsplash.com/photo-1622597467836-f3285f2131b8?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 520,
+   "rating": 4.5
+  },
+  {
+   "key": "p205",
+   "name": "Alpine Spring Water, 24 × 500 ml",
+   "brand": "Clearpeak",
+   "vendor": "vitalis",
+   "category": "beverages",
+   "sub": "Water",
+   "kind": "BEVERAGE",
+   "price": 1400,
+   "compareAtPrice": null,
+   "unit": "case",
+   "stock": 210,
+   "badges": [],
+   "attributes": {
+    "diet": [
+     "No added sugar",
+     "Caffeine-free"
+    ]
+   },
+   "details": {
+    "specs": {
+     "pH": "7.6",
+     "Bottle": "100% recycled PET"
+    }
+   },
+   "description": "Naturally filtered spring water with a balanced mineral profile (TDS 128 mg/L). Bottled at source in rPET.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "HUMAN"
+   ],
+   "species": [],
+   "images": [
+    "https://images.unsplash.com/photo-1523362628745-0c100150b504?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 3400,
+   "rating": 4.4
+  },
+  {
+   "key": "p301",
+   "name": "Daily Multivitamin Complex, 90 Capsules",
+   "brand": "Vitalis Labs",
+   "vendor": "vitalis",
+   "category": "nutrition",
+   "sub": "Vitamins",
+   "kind": "SUPPLEMENT",
+   "price": 2900,
+   "compareAtPrice": 3400,
+   "unit": "bottle",
+   "stock": 300,
+   "badges": [
+    "Bestseller"
+   ],
+   "attributes": {
+    "form": [
+     "Capsule"
+    ],
+    "diet": [
+     "Vegan",
+     "Gluten-free",
+     "Third-party tested"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Testing": "Batch tested by NSF",
+     "Servings": "30 per bottle"
+    },
+    "nutrition": {
+     "per": "1 capsule",
+     "rows": [
+      [
+       "Vitamin D3",
+       "25 µg (500% RI)"
+      ],
+      [
+       "Vitamin C",
+       "80 mg (100% RI)"
+      ],
+      [
+       "Folate",
+       "400 µg DFE"
+      ],
+      [
+       "Vitamin B12",
+       "25 µg"
+      ],
+      [
+       "Zinc",
+       "10 mg"
+      ]
+     ]
+    },
+    "usage": "Take one capsule daily with food. Do not exceed the stated dose.",
+    "ingredients": "Vitamin C (as ascorbic acid), vitamin D3 (lichen), vitamin K2 (MK-7), methylfolate, B12 (methylcobalamin), zinc bisglycinate… Capsule: hydroxypropyl methylcellulose.",
+    "warnings": "Food supplements should not replace a varied diet. Consult a doctor if pregnant, nursing or taking medication."
+   },
+   "description": "23 vitamins and minerals in bioavailable forms (methylfolate, methylcobalamin and chelated minerals) at doses aligned with adult reference intakes.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "HUMAN"
+   ],
+   "species": [],
+   "images": [
+    "https://images.unsplash.com/photo-1584017911766-d451b3d0e843?w=1000&q=70&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1471864190281-a93a3070b6de?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [
+    {
+     "name": "30 days",
+     "price": 2900
+    },
+    {
+     "name": "90 days",
+     "price": 7400
+    }
+   ],
+   "popularity": 6200,
+   "rating": 4.7
+  },
+  {
+   "key": "p302",
+   "name": "Grass-Fed Whey Isolate, Unflavoured 1 kg",
+   "brand": "Vitalis Labs",
+   "vendor": "vitalis",
+   "category": "nutrition",
+   "sub": "Protein",
+   "kind": "SUPPLEMENT",
+   "price": 5400,
+   "compareAtPrice": null,
+   "unit": "tub",
+   "stock": 58,
+   "badges": [],
+   "attributes": {
+    "form": [
+     "Powder"
+    ],
+    "diet": [
+     "Gluten-free",
+     "Third-party tested"
+    ]
+   },
+   "details": {
+    "nutrition": {
+     "per": "30 g scoop",
+     "rows": [
+      [
+       "Energy",
+       "112 kcal"
+      ],
+      [
+       "Protein",
+       "27 g"
+      ],
+      [
+       "Carbohydrate",
+       "0.6 g"
+      ],
+      [
+       "Fat",
+       "0.3 g"
+      ],
+      [
+       "Leucine",
+       "2.9 g"
+      ]
+     ]
+    },
+    "usage": "Mix one scoop with 250 ml water or milk.",
+    "ingredients": "Whey protein isolate (milk), sunflower lecithin.",
+    "allergens": "Contains milk."
+   },
+   "description": "Cold-filtered whey isolate from pasture-raised dairy. 27 g protein per scoop, under 1 g lactose.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "HUMAN"
+   ],
+   "species": [],
+   "images": [
+    "https://images.unsplash.com/photo-1593095948071-474c5cc2989d?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [
+    {
+     "name": "Unflavoured",
+     "price": 5400
+    },
+    {
+     "name": "Cacao",
+     "price": 5400
+    },
+    {
+     "name": "Vanilla bean",
+     "price": 5400
+    }
+   ],
+   "popularity": 2100,
+   "rating": 4.6
+  },
+  {
+   "key": "p303",
+   "name": "Magnesium Glycinate 400 mg, 120 Capsules",
+   "brand": "Vitalis Labs",
+   "vendor": "vitalis",
+   "category": "nutrition",
+   "sub": "Minerals",
+   "kind": "SUPPLEMENT",
+   "price": 2200,
+   "compareAtPrice": null,
+   "unit": "bottle",
+   "stock": 140,
+   "badges": [],
+   "attributes": {
+    "form": [
+     "Capsule"
+    ],
+    "diet": [
+     "Vegan",
+     "Gluten-free",
+     "Third-party tested"
+    ]
+   },
+   "details": {
+    "nutrition": {
+     "per": "2 capsules",
+     "rows": [
+      [
+       "Magnesium",
+       "400 mg (107% RI)"
+      ]
+     ]
+    },
+    "usage": "Take two capsules in the evening with water.",
+    "warnings": "Keep out of reach of children."
+   },
+   "description": "Fully chelated magnesium bisglycinate. Gentle on digestion and well absorbed.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "HUMAN"
+   ],
+   "species": [],
+   "images": [
+    "https://images.unsplash.com/photo-1584362917165-526a968579e8?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 3900,
+   "rating": 4.8
+  },
+  {
+   "key": "p304",
+   "name": "Elderberry & Zinc Immune Gummies",
+   "brand": "Hearthwell",
+   "vendor": "vitalis",
+   "category": "nutrition",
+   "sub": "Herbal",
+   "kind": "SUPPLEMENT",
+   "price": 1600,
+   "compareAtPrice": 1900,
+   "unit": "jar",
+   "stock": 9,
+   "badges": [],
+   "attributes": {
+    "form": [
+     "Gummy"
+    ],
+    "diet": [
+     "Vegan"
+    ]
+   },
+   "details": {
+    "nutrition": {
+     "per": "2 gummies",
+     "rows": [
+      [
+       "Elderberry extract",
+       "150 mg"
+      ],
+      [
+       "Zinc",
+       "5 mg"
+      ],
+      [
+       "Vitamin C",
+       "60 mg"
+      ],
+      [
+       "Sugars",
+       "3 g"
+      ]
+     ]
+    },
+    "usage": "Adults: two gummies daily."
+   },
+   "description": "Black elderberry extract with zinc and vitamin C in a pectin gummy. Sweetened with fruit.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "HUMAN"
+   ],
+   "species": [],
+   "images": [
+    "https://images.unsplash.com/photo-1607619056574-7b8d3ee536b2?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 1450,
+   "rating": 4.4
+  },
+  {
+   "key": "p401",
+   "name": "Hyaluronic Hydration Serum, 30 ml",
+   "brand": "Oriel Skin",
+   "vendor": "vitalis",
+   "category": "wellness",
+   "sub": "Skincare",
+   "kind": "WELLNESS",
+   "price": 3800,
+   "compareAtPrice": null,
+   "unit": "bottle",
+   "stock": 44,
+   "badges": [],
+   "attributes": {
+    "concern": [
+     "Hydration",
+     "Sensitive skin"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Skin type": "All, incl. sensitive",
+     "Dermatologist tested": "Yes",
+     "Cruelty-free": "Leaping Bunny"
+    },
+    "usage": "Apply 2–3 drops to damp skin morning and evening, before moisturiser.",
+    "ingredients": "Aqua, sodium hyaluronate (low, medium & high MW), panthenol, glycerin, ceramide NP, allantoin, phenoxyethanol."
+   },
+   "description": "Multi-weight hyaluronic acid with panthenol and ceramides. Fragrance-free; suitable for sensitive skin.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "HUMAN"
+   ],
+   "species": [],
+   "images": [
+    "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 1650,
+   "rating": 4.6
+  },
+  {
+   "key": "p402",
+   "name": "Barrier Repair Body Cream, 200 ml",
+   "brand": "Oriel Skin",
+   "vendor": "vitalis",
+   "category": "wellness",
+   "sub": "Skincare",
+   "kind": "WELLNESS",
+   "price": 2400,
+   "compareAtPrice": null,
+   "unit": "tube",
+   "stock": 67,
+   "badges": [],
+   "attributes": {
+    "concern": [
+     "Hydration",
+     "Sensitive skin"
+    ]
+   },
+   "details": {
+    "usage": "Apply liberally after bathing.",
+    "ingredients": "Aqua, butyrospermum parkii butter, avena sativa kernel flour, glycerin, squalane, niacinamide."
+   },
+   "description": "Rich, fast-absorbing cream with colloidal oatmeal and shea for dry, compromised skin.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "HUMAN"
+   ],
+   "species": [],
+   "images": [
+    "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 860,
+   "rating": 4.5
+  },
+  {
+   "key": "p403",
+   "name": "Natural Rubber Yoga Mat, 5 mm",
+   "brand": "Groundwork",
+   "vendor": "corvel",
+   "category": "wellness",
+   "sub": "Fitness",
+   "kind": "EQUIPMENT",
+   "price": 7200,
+   "compareAtPrice": 8800,
+   "unit": "mat",
+   "stock": 25,
+   "badges": [],
+   "attributes": {
+    "concern": [
+     "Mobility"
+    ],
+    "power": [
+     "Manual"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Dimensions": "183 × 66 cm",
+     "Thickness": "5 mm",
+     "Weight": "2.4 kg",
+     "Material": "FSC natural rubber, PU"
+    }
+   },
+   "description": "Open-cell natural rubber for grip in heat, with a closed-cell PU top layer that wipes clean.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "HUMAN"
+   ],
+   "species": [],
+   "images": [
+    "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=1000&q=70&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [
+    {
+     "name": "Moss",
+     "price": 7200
+    },
+    {
+     "name": "Clay",
+     "price": 7200
+    },
+    {
+     "name": "Charcoal",
+     "price": 7200
+    }
+   ],
+   "popularity": 980,
+   "rating": 4.7
+  },
+  {
+   "key": "p501",
+   "name": "Salmon & Brown Rice Adult Dog Food, 11 kg",
+   "brand": "Pawsfield Kitchen",
+   "vendor": "pawsfield",
+   "category": "pets",
+   "sub": "Dog food",
+   "kind": "PETFOOD",
+   "price": 6800,
+   "compareAtPrice": 7600,
+   "unit": "bag",
+   "stock": 52,
+   "badges": [
+    "Vet formulated"
+   ],
+   "attributes": {
+    "species": [
+     "Dog"
+    ],
+    "stage": [
+     "Adult"
+    ]
+   },
+   "details": {
+    "specs": {
+     "AAFCO profile": "Adult maintenance",
+     "Kibble size": "Medium (12 mm)"
+    },
+    "composition": "Salmon (26%), brown rice, oats, salmon meal, peas, sunflower oil, dried beet pulp, salmon oil (2%), chicory root, minerals, vitamins.",
+    "analysis": [
+     [
+      "Crude protein",
+      "26%"
+     ],
+     [
+      "Crude fat",
+      "15%"
+     ],
+     [
+      "Crude fibre",
+      "3.5%"
+     ],
+     [
+      "Moisture",
+      "9%"
+     ],
+     [
+      "Omega-3",
+      "0.9%"
+     ],
+     [
+      "Metabolisable energy",
+      "3,720 kcal/kg"
+     ]
+    ],
+    "feeding": [
+     [
+      "5 kg",
+      "95 g/day"
+     ],
+     [
+      "10 kg",
+      "160 g/day"
+     ],
+     [
+      "20 kg",
+      "270 g/day"
+     ],
+     [
+      "30 kg",
+      "365 g/day"
+     ],
+     [
+      "40 kg",
+      "450 g/day"
+     ]
+    ]
+   },
+   "description": "Complete and balanced dry food for adult dogs of all breeds. Fresh salmon as the first ingredient, with omega-3s for skin and coat.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "PET"
+   ],
+   "species": [
+    "dog"
+   ],
+   "images": [
+    "https://images.unsplash.com/photo-1589924691995-400dc9ecc119?w=1000&q=70&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [
+    {
+     "name": "2.5 kg",
+     "price": 2200
+    },
+    {
+     "name": "6 kg",
+     "price": 4400
+    },
+    {
+     "name": "11 kg",
+     "price": 6800
+    }
+   ],
+   "popularity": 4100,
+   "rating": 4.8
+  },
+  {
+   "key": "p502",
+   "name": "Grain-Free Chicken Indoor Cat Food, 4 kg",
+   "brand": "Pawsfield Kitchen",
+   "vendor": "pawsfield",
+   "category": "pets",
+   "sub": "Cat food",
+   "kind": "PETFOOD",
+   "price": 3900,
+   "compareAtPrice": null,
+   "unit": "bag",
+   "stock": 74,
+   "badges": [],
+   "attributes": {
+    "species": [
+     "Cat"
+    ],
+    "stage": [
+     "Adult"
+    ]
+   },
+   "details": {
+    "composition": "Chicken (34%), dried chicken protein, potato, pea protein, chicken fat, cranberry, taurine, minerals, vitamins.",
+    "analysis": [
+     [
+      "Crude protein",
+      "38%"
+     ],
+     [
+      "Crude fat",
+      "14%"
+     ],
+     [
+      "Crude fibre",
+      "4%"
+     ],
+     [
+      "Moisture",
+      "8%"
+     ],
+     [
+      "Taurine",
+      "0.2%"
+     ]
+    ],
+    "feeding": [
+     [
+      "3 kg",
+      "45 g/day"
+     ],
+     [
+      "4 kg",
+      "55 g/day"
+     ],
+     [
+      "5 kg",
+      "65 g/day"
+     ],
+     [
+      "6 kg",
+      "75 g/day"
+     ]
+    ]
+   },
+   "description": "High-protein formula with controlled fat for indoor cats, plus taurine and cranberry for urinary health.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "PET"
+   ],
+   "species": [
+    "cat"
+   ],
+   "images": [
+    "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 2600,
+   "rating": 4.7
+  },
+  {
+   "key": "p503",
+   "name": "Puppy Starter Kit with Food, Bowl & Chews",
+   "brand": "Pawsfield",
+   "vendor": "pawsfield",
+   "category": "pets",
+   "sub": "Dog food",
+   "kind": "PETFOOD",
+   "price": 5400,
+   "compareAtPrice": null,
+   "unit": "kit",
+   "stock": 16,
+   "badges": [
+    "New"
+   ],
+   "attributes": {
+    "species": [
+     "Dog"
+    ],
+    "stage": [
+     "Puppy / Kitten"
+    ]
+   },
+   "details": {
+    "composition": "Puppy food: chicken (30%), rice, oats, chicken fat, fish oil (DHA), minerals, vitamins.",
+    "analysis": [
+     [
+      "Crude protein",
+      "30%"
+     ],
+     [
+      "Crude fat",
+      "18%"
+     ],
+     [
+      "DHA",
+      "0.12%"
+     ]
+    ],
+    "feeding": [
+     [
+      "2 kg (8 wk)",
+      "90 g/day"
+     ],
+     [
+      "5 kg (4 mo)",
+      "170 g/day"
+     ],
+     [
+      "10 kg (6 mo)",
+      "260 g/day"
+     ]
+    ]
+   },
+   "description": "3 kg puppy food, non-slip stainless bowl, six natural dental chews and a feeding schedule from our veterinary nutritionist.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "PET"
+   ],
+   "species": [
+    "dog"
+   ],
+   "images": [
+    "https://images.unsplash.com/photo-1576201836106-db1758fd1c97?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 610,
+   "rating": 4.9
+  },
+  {
+   "key": "p504",
+   "name": "Sisal Scratching Tower, 85 cm",
+   "brand": "Loft & Paw",
+   "vendor": "pawsfield",
+   "category": "pets",
+   "sub": "Toys & accessories",
+   "kind": "PET",
+   "price": 5900,
+   "compareAtPrice": 7200,
+   "unit": "unit",
+   "stock": 12,
+   "badges": [],
+   "attributes": {
+    "species": [
+     "Cat"
+    ],
+    "stage": [
+     "Puppy / Kitten",
+     "Adult",
+     "Senior"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Height": "85 cm",
+     "Base": "45 × 45 cm, 6 kg",
+     "Assembly": "10 minutes, tools included"
+    }
+   },
+   "description": "Weighted base, replaceable natural-sisal post and a plush perch. Tall enough for a full stretch.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "PET"
+   ],
+   "species": [
+    "cat"
+   ],
+   "images": [
+    "https://images.unsplash.com/photo-1545249390-6bdfa286032f?w=1000&q=70&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1592194996308-7b43878e84a6?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 720,
+   "rating": 4.5
+  },
+  {
+   "key": "p505",
+   "name": "Fleece-Lined Dog Hoodie",
+   "brand": "Loft & Paw",
+   "vendor": "pawsfield",
+   "category": "pets",
+   "sub": "Toys & accessories",
+   "kind": "PET",
+   "price": 2800,
+   "compareAtPrice": null,
+   "unit": "item",
+   "stock": 40,
+   "badges": [],
+   "attributes": {
+    "species": [
+     "Dog"
+    ],
+    "stage": [
+     "Adult"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Material": "Recycled polyester fleece",
+     "Care": "30 °C machine wash"
+    }
+   },
+   "description": "Brushed fleece lining with a leash opening. Machine washable.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "PET"
+   ],
+   "species": [
+    "dog"
+   ],
+   "images": [
+    "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [
+    {
+     "name": "XS",
+     "price": 2800
+    },
+    {
+     "name": "S",
+     "price": 2800
+    },
+    {
+     "name": "M",
+     "price": 2800
+    },
+    {
+     "name": "L",
+     "price": 2800
+    }
+   ],
+   "popularity": 330,
+   "rating": 4.3
+  },
+  {
+   "key": "p506",
+   "name": "Senior Joint Support Chews, 60 ct",
+   "brand": "Pawsfield Vet",
+   "vendor": "pawsfield",
+   "category": "pets",
+   "sub": "Health & grooming",
+   "kind": "PETFOOD",
+   "price": 3200,
+   "compareAtPrice": null,
+   "unit": "jar",
+   "stock": 61,
+   "badges": [],
+   "attributes": {
+    "species": [
+     "Dog"
+    ],
+    "stage": [
+     "Senior"
+    ]
+   },
+   "details": {
+    "composition": "Per chew: glucosamine HCl 500 mg, chondroitin 200 mg, green-lipped mussel 100 mg, MSM 250 mg.",
+    "analysis": [
+     [
+      "Crude protein",
+      "12%"
+     ],
+     [
+      "Crude fat",
+      "8%"
+     ]
+    ],
+    "feeding": [
+     [
+      "Under 10 kg",
+      "1 chew/day"
+     ],
+     [
+      "10–25 kg",
+      "2 chews/day"
+     ],
+     [
+      "Over 25 kg",
+      "3 chews/day"
+     ]
+    ]
+   },
+   "description": "Glucosamine, chondroitin, green-lipped mussel and MSM in a soft chew dogs actually want.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "PET"
+   ],
+   "species": [
+    "dog"
+   ],
+   "images": [
+    "https://images.unsplash.com/photo-1560807707-8cc77767d783?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 1500,
+   "rating": 4.6
+  },
+  {
+   "key": "p601",
+   "name": "Dairy Cattle Concentrate 18%, 25 kg",
+   "brand": "Ridgeway Mills",
+   "vendor": "ridgeway",
+   "category": "livestock",
+   "sub": "Cattle feed",
+   "kind": "FEED",
+   "price": 2350,
+   "compareAtPrice": null,
+   "unit": "bag",
+   "stock": 640,
+   "badges": [],
+   "attributes": {
+    "species": [
+     "Cattle"
+    ],
+    "pack": [
+     "25 kg +"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Form": "8 mm pellet",
+     "Shelf life": "3 months from manufacture",
+     "Registration": "CDFA licensed feed",
+     "Weight": "25 kg"
+    },
+    "warnings": "Contains added copper: do not feed to sheep. Introduce gradually over 7–10 days.",
+    "composition": "Wheat, maize distillers grains, rapeseed meal, soya hulls, molasses, limestone, salt, magnesium oxide, vitamin & trace mineral premix.",
+    "analysis": [
+     [
+      "Crude protein",
+      "18%"
+     ],
+     [
+      "Oil (EE)",
+      "4.5%"
+     ],
+     [
+      "Crude fibre",
+      "9%"
+     ],
+     [
+      "Ash",
+      "8%"
+     ],
+     [
+      "ME",
+      "12.8 MJ/kg DM"
+     ],
+     [
+      "Starch + sugar",
+      "28%"
+     ]
+    ],
+    "feeding": [
+     [
+      "Per litre above M+5",
+      "0.4–0.45 kg"
+     ],
+     [
+      "Max per feed",
+      "4 kg"
+     ],
+     [
+      "Transition (3 wk pre-calving)",
+      "1–2 kg/day"
+     ]
+    ],
+    "bulk": [
+     {
+      "min": 20,
+      "off": 0.05
+     },
+     {
+      "min": 40,
+      "off": 0.1
+     }
+    ],
+    "freight": true
+   },
+   "description": "High-energy pelleted concentrate to complement forage in lactating dairy cows. Formulated for yield and body condition.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "LIVESTOCK"
+   ],
+   "species": [
+    "cattle"
+   ],
+   "images": [
+    "https://images.unsplash.com/photo-1570042225831-d98fa7577f1e?w=1000&q=70&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [
+    {
+     "name": "25 kg bag",
+     "price": 2350
+    },
+    {
+     "name": "Pallet · 40 × 25 kg",
+     "price": 84600
+    }
+   ],
+   "popularity": 5800,
+   "rating": 4.7
+  },
+  {
+   "key": "p602",
+   "name": "Layer Pellets 16%, 20 kg",
+   "brand": "Ridgeway Mills",
+   "vendor": "ridgeway",
+   "category": "poultry",
+   "sub": "Poultry feed",
+   "kind": "FEED",
+   "price": 1900,
+   "compareAtPrice": 2200,
+   "unit": "bag",
+   "stock": 380,
+   "badges": [],
+   "attributes": {
+    "bird": [
+     "Layers"
+    ],
+    "pack": [
+     "Under 25 kg"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Form": "Pellet",
+     "Non-GMO": "Yes",
+     "Weight": "20 kg"
+    },
+    "composition": "Wheat, soya bean meal, limestone flour, maize, sunflower meal, soya oil, marigold extract, vitamins, minerals.",
+    "analysis": [
+     [
+      "Crude protein",
+      "16%"
+     ],
+     [
+      "Calcium",
+      "3.8%"
+     ],
+     [
+      "Phosphorus",
+      "0.55%"
+     ],
+     [
+      "Methionine",
+      "0.38%"
+     ]
+    ],
+    "feeding": [
+     [
+      "Per hen",
+      "120–130 g/day, ad lib"
+     ]
+    ],
+    "bulk": [
+     {
+      "min": 10,
+      "off": 0.05
+     }
+    ],
+    "freight": true
+   },
+   "description": "Complete feed for laying hens from point of lay. Calcium and marigold extract for strong shells and rich yolks.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "POULTRY"
+   ],
+   "species": [
+    "chicken"
+   ],
+   "images": [
+    "https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 4300,
+   "rating": 4.8
+  },
+  {
+   "key": "p603",
+   "name": "Goat & Sheep Mineral Lick, 20 kg",
+   "brand": "Ridgeway Mills",
+   "vendor": "ridgeway",
+   "category": "livestock",
+   "sub": "Minerals & licks",
+   "kind": "FEED",
+   "price": 3100,
+   "compareAtPrice": null,
+   "unit": "tub",
+   "stock": 120,
+   "badges": [],
+   "attributes": {
+    "species": [
+     "Goats & sheep"
+    ],
+    "pack": [
+     "Under 25 kg"
+    ]
+   },
+   "details": {
+    "composition": "Cane molasses, magnesium oxide, calcium carbonate, salt, sodium selenite, cobalt carbonate, vitamins A, D3, E.",
+    "analysis": [
+     [
+      "Calcium",
+      "6%"
+     ],
+     [
+      "Phosphorus",
+      "2%"
+     ],
+     [
+      "Magnesium",
+      "3%"
+     ],
+     [
+      "Selenium",
+      "20 mg/kg"
+     ],
+     [
+      "Copper",
+      "Nil"
+     ]
+    ],
+    "feeding": [
+     [
+      "Per head",
+      "25–50 g/day, free access"
+     ]
+    ],
+    "freight": true
+   },
+   "description": "Weather-resistant molasses lick balanced for small ruminants. Copper-free for sheep safety; selenium and cobalt included.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "LIVESTOCK"
+   ],
+   "species": [
+    "goat",
+    "sheep"
+   ],
+   "images": [
+    "https://images.unsplash.com/photo-1524024973431-2ad916746881?w=1000&q=70&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1484557985045-edf25e08da73?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 920,
+   "rating": 4.6
+  },
+  {
+   "key": "p604",
+   "name": "Performance Horse Feed, 20 kg",
+   "brand": "Equinox",
+   "vendor": "ridgeway",
+   "category": "livestock",
+   "sub": "Equine",
+   "kind": "FEED",
+   "price": 3600,
+   "compareAtPrice": null,
+   "unit": "bag",
+   "stock": 85,
+   "badges": [],
+   "attributes": {
+    "species": [
+     "Horses"
+    ],
+    "pack": [
+     "Under 25 kg"
+    ]
+   },
+   "details": {
+    "composition": "Alfalfa, micronised linseed, oat hulls, soya hulls, rice bran, sugar beet, rapeseed oil, vitamins, chelated minerals.",
+    "analysis": [
+     [
+      "Crude protein",
+      "12%"
+     ],
+     [
+      "Oil",
+      "10%"
+     ],
+     [
+      "Starch",
+      "12%"
+     ],
+     [
+      "DE",
+      "12.5 MJ/kg"
+     ]
+    ],
+    "feeding": [
+     [
+      "500 kg horse, moderate work",
+      "2.5–3.5 kg/day in 2–3 feeds"
+     ]
+    ],
+    "freight": true
+   },
+   "description": "Low-starch, high-fat muesli for horses in moderate to hard work. Supports stamina without excitability.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "LIVESTOCK"
+   ],
+   "species": [
+    "horse"
+   ],
+   "images": [
+    "https://images.unsplash.com/photo-1553284965-83fd3e82fa5a?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 640,
+   "rating": 4.7
+  },
+  {
+   "key": "p605",
+   "name": "Pig Grower Pellets 17%, 25 kg",
+   "brand": "Ridgeway Mills",
+   "vendor": "ridgeway",
+   "category": "livestock",
+   "sub": "Cattle feed",
+   "kind": "FEED",
+   "price": 2100,
+   "compareAtPrice": null,
+   "unit": "bag",
+   "stock": 200,
+   "badges": [],
+   "attributes": {
+    "species": [
+     "Pigs"
+    ],
+    "pack": [
+     "25 kg +"
+    ]
+   },
+   "details": {
+    "composition": "Wheat, barley, soya bean meal, wheatfeed, lysine, minerals, vitamins.",
+    "analysis": [
+     [
+      "Crude protein",
+      "17%"
+     ],
+     [
+      "Lysine",
+      "1.0%"
+     ],
+     [
+      "DE",
+      "13.8 MJ/kg"
+     ]
+    ],
+    "feeding": [
+     [
+      "25–60 kg LW",
+      "1.5–2.2 kg/day"
+     ]
+    ],
+    "freight": true
+   },
+   "description": "Complete grower ration from 25 kg live weight to finishing.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "LIVESTOCK"
+   ],
+   "species": [
+    "pig"
+   ],
+   "images": [
+    "https://images.unsplash.com/photo-1516467508483-a7212febe31a?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 1100,
+   "rating": 4.5
+  },
+  {
+   "key": "p1101",
+   "name": "Chick Starter Crumbs 20%, 20 kg",
+   "brand": "Sunrise Mills",
+   "vendor": "sunrise",
+   "category": "poultry",
+   "sub": "Poultry feed",
+   "kind": "FEED",
+   "price": 2200,
+   "compareAtPrice": null,
+   "unit": "bag",
+   "stock": 260,
+   "badges": [],
+   "attributes": {
+    "bird": [
+     "Layers",
+     "Broilers",
+     "Turkeys"
+    ],
+    "pack": [
+     "Under 25 kg"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Form": "Crumble",
+     "Weight": "20 kg",
+     "Medication": "None (non-medicated)"
+    },
+    "composition": "Maize, soybean meal, wheat, fish meal, soy oil, limestone, monocalcium phosphate, salt, methionine, lysine, vitamin & mineral premix.",
+    "analysis": [
+     [
+      "Crude protein",
+      "20%"
+     ],
+     [
+      "Crude fat",
+      "4%"
+     ],
+     [
+      "Crude fibre",
+      "4%"
+     ],
+     [
+      "Calcium",
+      "1%"
+     ],
+     [
+      "Energy",
+      "2,900 kcal/kg"
+     ]
+    ],
+    "feeding": [
+     [
+      "0–4 weeks",
+      "Free access"
+     ],
+     [
+      "4–8 weeks",
+      "Free access, move to grower at 8 weeks"
+     ]
+    ],
+    "bulk": [
+     {
+      "min": 10,
+      "off": 0.05
+     }
+    ],
+    "freight": true
+   },
+   "description": "Complete crumble for chicks from day one to 8 weeks. Fine texture that young birds can eat easily, with added vitamins for strong early growth.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "POULTRY"
+   ],
+   "species": [
+    "chicken",
+    "bird"
+   ],
+   "images": [
+    "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=1000&q=70&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 2140,
+   "rating": 4.8
+  },
+  {
+   "key": "p1102",
+   "name": "Broiler Finisher Pellets 18%, 25 kg",
+   "brand": "Sunrise Mills",
+   "vendor": "sunrise",
+   "category": "poultry",
+   "sub": "Poultry feed",
+   "kind": "FEED",
+   "price": 2400,
+   "compareAtPrice": 2700,
+   "unit": "bag",
+   "stock": 190,
+   "badges": [],
+   "attributes": {
+    "bird": [
+     "Broilers"
+    ],
+    "pack": [
+     "25 kg +"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Form": "3 mm pellet",
+     "Weight": "25 kg"
+    },
+    "composition": "Maize, soybean meal, wheat, poultry fat, limestone, salt, methionine, lysine, threonine, vitamin & mineral premix.",
+    "analysis": [
+     [
+      "Crude protein",
+      "18%"
+     ],
+     [
+      "Crude fat",
+      "6%"
+     ],
+     [
+      "Crude fibre",
+      "4%"
+     ],
+     [
+      "Energy",
+      "3,150 kcal/kg"
+     ]
+    ],
+    "feeding": [
+     [
+      "4 weeks to market",
+      "Free access"
+     ],
+     [
+      "Typical intake",
+      "150–180 g per bird per day"
+     ]
+    ],
+    "bulk": [
+     {
+      "min": 10,
+      "off": 0.05
+     },
+     {
+      "min": 40,
+      "off": 0.1
+     }
+    ],
+    "freight": true
+   },
+   "description": "High-energy finishing ration for meat birds from 4 weeks to market weight. Supports fast, even weight gain and good feed conversion.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "POULTRY"
+   ],
+   "species": [
+    "chicken"
+   ],
+   "images": [
+    "https://images.unsplash.com/photo-1563409236340-c174b51cbb81?w=1000&q=70&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 1580,
+   "rating": 4.6
+  },
+  {
+   "key": "p1103",
+   "name": "Point-of-Lay Pullets, 10 birds",
+   "brand": "Sunrise Farms",
+   "vendor": "sunrise",
+   "category": "poultry",
+   "sub": "Live birds",
+   "kind": "LIVE",
+   "price": 22000,
+   "compareAtPrice": null,
+   "unit": "10 birds",
+   "stock": 25,
+   "badges": [
+    "Live delivery"
+   ],
+   "attributes": {
+    "bird": [
+     "Layers"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Age": "16–18 weeks",
+     "Vaccinations": "Marek's, Newcastle, infectious bronchitis",
+     "Expected lay": "280–300 eggs per year",
+     "Delivery": "Ventilated crates, Tue–Thu only",
+     "Health certificate": "Included with every order"
+    },
+    "warnings": "Live animals: someone must be present to receive. Keep new birds apart from your existing flock for 2 weeks before mixing them.",
+    "stocking": [
+     [
+      "Coop space",
+      "0.4 m² per bird"
+     ],
+     [
+      "Outdoor run",
+      "At least 1 m² per bird"
+     ],
+     [
+      "Nest boxes",
+      "1 per 4–5 hens"
+     ],
+     [
+      "Perch length",
+      "25 cm per bird"
+     ],
+     [
+      "First eggs",
+      "Usually 2–6 weeks after arrival"
+     ]
+    ],
+    "live": true
+   },
+   "description": "Healthy, vaccinated young hens (16–18 weeks old) ready to start laying within a few weeks. Raised on pasture and handled daily, so they settle quickly into a new flock.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "POULTRY"
+   ],
+   "species": [
+    "chicken"
+   ],
+   "images": [
+    "https://images.unsplash.com/photo-1612170153139-6f881ff067e0?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [
+    {
+     "name": "Golden Comet · 10 birds",
+     "price": 22000
+    },
+    {
+     "name": "Golden Comet · 25 birds",
+     "price": 52000
+    },
+    {
+     "name": "Golden Comet · 50 birds",
+     "price": 98000
+    },
+    {
+     "name": "Rhode Island Red · 10 birds",
+     "price": 22000
+    },
+    {
+     "name": "Rhode Island Red · 25 birds",
+     "price": 52000
+    },
+    {
+     "name": "Rhode Island Red · 50 birds",
+     "price": 98000
+    },
+    {
+     "name": "Leghorn (white eggs) · 10 birds",
+     "price": 22000
+    },
+    {
+     "name": "Leghorn (white eggs) · 25 birds",
+     "price": 52000
+    },
+    {
+     "name": "Leghorn (white eggs) · 50 birds",
+     "price": 98000
+    }
+   ],
+   "popularity": 380,
+   "rating": 4.9
+  },
+  {
+   "key": "p1104",
+   "name": "Poultry Vitamins & Electrolytes, 500 g",
+   "brand": "Sunrise Vet",
+   "vendor": "sunrise",
+   "category": "poultry",
+   "sub": "Health & supplements",
+   "kind": "VET",
+   "price": 1800,
+   "compareAtPrice": null,
+   "unit": "tub",
+   "stock": 140,
+   "badges": [],
+   "attributes": {
+    "bird": [
+     "Layers",
+     "Broilers",
+     "Ducks",
+     "Turkeys"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Form": "Water-soluble powder",
+     "Treats": "About 500 litres of water"
+    },
+    "composition": "Vitamins A, D3, E, K3, B-complex and C; sodium, potassium and magnesium electrolytes; dextrose carrier.",
+    "dosage": [
+     [
+      "Dose",
+      "1 g per litre of drinking water"
+     ],
+     [
+      "Duration",
+      "3–5 days, or during stress"
+     ],
+     [
+      "Mixing",
+      "Make fresh each day"
+     ]
+    ],
+    "withdrawal": [
+     [
+      "Meat & eggs",
+      "Nil"
+     ]
+    ]
+   },
+   "description": "Water-soluble vitamin and electrolyte mix to support birds through heat, transport, vaccination and moulting.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "POULTRY"
+   ],
+   "species": [
+    "chicken",
+    "bird"
+   ],
+   "images": [
+    "https://images.unsplash.com/photo-1593095948071-474c5cc2989d?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 1210,
+   "rating": 4.7
+  },
+  {
+   "key": "p1105",
+   "name": "Automatic Egg Incubator, 56 Eggs",
+   "brand": "HatchRight",
+   "vendor": "sunrise",
+   "category": "poultry",
+   "sub": "Housing & equipment",
+   "kind": "EQUIPMENT",
+   "price": 18900,
+   "compareAtPrice": 21900,
+   "unit": "unit",
+   "stock": 18,
+   "badges": [],
+   "attributes": {
+    "bird": [
+     "Layers",
+     "Broilers",
+     "Ducks"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Capacity": "56 chicken eggs (or 24 duck eggs)",
+     "Temperature control": "±0.1 °C, digital",
+     "Turning": "Automatic, every 2 hours",
+     "Power": "110 V, 80 W",
+     "Warranty": "1 year"
+    },
+    "usage": "Run it empty for 24 hours to stabilise at 37.5 °C before setting eggs. Stop turning on day 18 for chicken eggs.",
+    "inBox": [
+     "Incubator with lid",
+     "Egg trays and turning rack",
+     "Water trays",
+     "Egg candling light",
+     "Hatching guide"
+    ]
+   },
+   "description": "Hatch your own chicks with automatic egg turning, digital temperature control and humidity display. Clear lid so you can watch the hatch.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "POULTRY"
+   ],
+   "species": [
+    "chicken",
+    "bird"
+   ],
+   "images": [
+    "https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 260,
+   "rating": 4.5
+  },
+  {
+   "key": "p1001",
+   "name": "Floating Tilapia Feed 32%, 15 kg",
+   "brand": "Bluewater Feeds",
+   "vendor": "bluewater",
+   "category": "fishery",
+   "sub": "Fish feed",
+   "kind": "FEED",
+   "price": 2900,
+   "compareAtPrice": 3300,
+   "unit": "bag",
+   "stock": 320,
+   "badges": [
+    "Bestseller"
+   ],
+   "attributes": {
+    "fish": [
+     "Tilapia",
+     "Carp"
+    ],
+    "pack": [
+     "Under 25 kg"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Form": "Extruded floating pellet",
+     "Weight": "15 kg",
+     "Shelf life": "6 months, cool and dry"
+    },
+    "composition": "Fish meal, soybean meal, wheat, corn gluten meal, rice bran, fish oil, lysine, methionine, vitamin & mineral premix, stabilised vitamin C.",
+    "analysis": [
+     [
+      "Crude protein",
+      "32%"
+     ],
+     [
+      "Crude fat",
+      "6%"
+     ],
+     [
+      "Crude fibre",
+      "5%"
+     ],
+     [
+      "Moisture",
+      "10%"
+     ],
+     [
+      "Floatability",
+      "> 95% after 1 hr"
+     ]
+    ],
+    "feeding": [
+     [
+      "Fry (1–10 g)",
+      "8–10% of body weight/day, 4–5 feeds"
+     ],
+     [
+      "Juvenile (10–100 g)",
+      "4–5% of body weight/day, 3 feeds"
+     ],
+     [
+      "Grow-out (100 g +)",
+      "2–3% of body weight/day, 2 feeds"
+     ]
+    ],
+    "bulk": [
+     {
+      "min": 10,
+      "off": 0.05
+     },
+     {
+      "min": 40,
+      "off": 0.1
+     }
+    ],
+    "freight": true
+   },
+   "description": "Extruded floating pellets for tilapia from juvenile to harvest. Floating feed lets you see how much the fish eat, so you waste less and keep the pond cleaner.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "AQUACULTURE"
+   ],
+   "species": [
+    "fish"
+   ],
+   "images": [
+    "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=1000&q=70&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1498654200943-1088dd4438ae?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [
+    {
+     "name": "2 mm · fry",
+     "price": 2900
+    },
+    {
+     "name": "3 mm · juvenile",
+     "price": 2900
+    },
+    {
+     "name": "4 mm · grow-out",
+     "price": 2900
+    }
+   ],
+   "popularity": 2480,
+   "rating": 4.8
+  },
+  {
+   "key": "p1002",
+   "name": "Catfish Grower Pellets 28%, 25 kg",
+   "brand": "Bluewater Feeds",
+   "vendor": "bluewater",
+   "category": "fishery",
+   "sub": "Fish feed",
+   "kind": "FEED",
+   "price": 3400,
+   "compareAtPrice": null,
+   "unit": "bag",
+   "stock": 210,
+   "badges": [],
+   "attributes": {
+    "fish": [
+     "Catfish"
+    ],
+    "pack": [
+     "25 kg +"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Form": "5 mm floating pellet",
+     "Weight": "25 kg"
+    },
+    "composition": "Soybean meal, corn, wheat middlings, fish meal, poultry fat, dicalcium phosphate, vitamin & trace mineral premix.",
+    "analysis": [
+     [
+      "Crude protein",
+      "28%"
+     ],
+     [
+      "Crude fat",
+      "5%"
+     ],
+     [
+      "Crude fibre",
+      "6%"
+     ],
+     [
+      "Phosphorus",
+      "0.9%"
+     ]
+    ],
+    "feeding": [
+     [
+      "Fingerling (to 50 g)",
+      "4% of body weight/day"
+     ],
+     [
+      "Grower (50–500 g)",
+      "2–3% of body weight/day"
+     ],
+     [
+      "Water below 15 °C",
+      "Reduce to every second day"
+     ]
+    ],
+    "bulk": [
+     {
+      "min": 10,
+      "off": 0.05
+     }
+    ],
+    "freight": true
+   },
+   "description": "High-energy floating grower feed for channel catfish in ponds and tanks. Balanced for steady growth and good fillet yield.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "AQUACULTURE"
+   ],
+   "species": [
+    "fish"
+   ],
+   "images": [
+    "https://images.unsplash.com/photo-1498654200943-1088dd4438ae?w=1000&q=70&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 1320,
+   "rating": 4.6
+  },
+  {
+   "key": "p1003",
+   "name": "All-Male Tilapia Fingerlings, 500 count",
+   "brand": "Bluewater Hatchery",
+   "vendor": "bluewater",
+   "category": "fishery",
+   "sub": "Fingerlings",
+   "kind": "LIVE",
+   "price": 14500,
+   "compareAtPrice": null,
+   "unit": "pack of 500",
+   "stock": 40,
+   "badges": [
+    "Live delivery"
+   ],
+   "attributes": {
+    "fish": [
+     "Tilapia"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Species": "Nile tilapia (Oreochromis niloticus)",
+     "Size": "2–3 cm, 1–2 g",
+     "Male ratio": "≥ 97%",
+     "Delivery": "Oxygenated bags in insulated boxes, Tue–Thu only",
+     "Health certificate": "Included with every order"
+    },
+    "warnings": "Live animals: someone must be present to receive. Let the sealed bags float in your pond for 20 minutes before releasing the fish, so they adjust to the water temperature.",
+    "stocking": [
+     [
+      "Earthen pond, no aeration",
+      "2–3 fish per m²"
+     ],
+     [
+      "Earthen pond, with aeration",
+      "5–8 fish per m²"
+     ],
+     [
+      "Tanks with filtration",
+      "20–40 fish per m³"
+     ],
+     [
+      "Time to harvest (400–500 g)",
+      "6–8 months"
+     ]
+    ],
+    "live": true
+   },
+   "description": "Healthy, vaccinated all-male Nile tilapia fingerlings (2–3 cm) from our certified hatchery. All-male stock grows faster and more evenly, with no unwanted breeding in the pond.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "AQUACULTURE"
+   ],
+   "species": [
+    "fish"
+   ],
+   "images": [
+    "https://images.unsplash.com/photo-1498654200943-1088dd4438ae?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [
+    {
+     "name": "500 fingerlings",
+     "price": 14500
+    },
+    {
+     "name": "1,000 fingerlings",
+     "price": 27000
+    },
+    {
+     "name": "5,000 fingerlings",
+     "price": 120000
+    }
+   ],
+   "popularity": 410,
+   "rating": 4.7
+  },
+  {
+   "key": "p1004",
+   "name": "Pond Water Test Kit (pH, Ammonia, Nitrite, Oxygen)",
+   "brand": "AquaCheck",
+   "vendor": "bluewater",
+   "category": "fishery",
+   "sub": "Pond & water quality",
+   "kind": "EQUIPMENT",
+   "price": 5800,
+   "compareAtPrice": null,
+   "unit": "kit",
+   "stock": 95,
+   "badges": [],
+   "attributes": {
+    "fish": [
+     "Tilapia",
+     "Catfish",
+     "Trout",
+     "Carp"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Tests": "pH, ammonia (NH₃/NH₄⁺), nitrite (NO₂⁻), dissolved oxygen",
+     "Tests per parameter": "≈ 100",
+     "Accuracy": "pH ±0.2; ammonia from 0.25 mg/L",
+     "Shelf life": "2 years unopened"
+    },
+    "usage": "Test at dawn, when oxygen is lowest. Retest after heavy feeding, rain or a fish die-off.",
+    "inBox": [
+     "4 reagent sets",
+     "Glass test tubes with caps",
+     "Colour charts",
+     "Pond-side record card"
+    ]
+   },
+   "description": "Everything you need to check the four water readings that matter most for fish health. Colour-match tests, about 100 tests per parameter.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "AQUACULTURE"
+   ],
+   "species": [
+    "fish"
+   ],
+   "images": [
+    "https://images.unsplash.com/photo-1581594693702-fbdc51b2763b?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 760,
+   "rating": 4.8
+  },
+  {
+   "key": "p1005",
+   "name": "1 HP Paddlewheel Pond Aerator",
+   "brand": "Bluewater",
+   "vendor": "bluewater",
+   "category": "fishery",
+   "sub": "Equipment",
+   "kind": "EQUIPMENT",
+   "price": 68500,
+   "compareAtPrice": 74900,
+   "unit": "unit",
+   "stock": 11,
+   "badges": [],
+   "attributes": {
+    "fish": [
+     "Tilapia",
+     "Catfish",
+     "Carp"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Power": "1 HP (0.75 kW), 220 V single phase",
+     "Coverage": "Up to 0.4 ha / 1 acre",
+     "Oxygen transfer": "1.2 kg O₂/hr",
+     "Floats": "3 × HDPE",
+     "Cable": "30 m waterproof",
+     "Shipping weight": "48 kg",
+     "Warranty": "2 years"
+    },
+    "usage": "Run it overnight and in hot, still weather, when oxygen drops. A licensed electrician should install the power supply.",
+    "inBox": [
+     "Motor and gearbox",
+     "Paddlewheel with impellers",
+     "3 floats and frame",
+     "30 m cable",
+     "Mooring ropes"
+    ],
+    "freight": true
+   },
+   "description": "Floating paddlewheel aerator that adds oxygen and circulates the water, so you can stock more fish safely. Covers ponds up to about 0.4 hectare (1 acre).",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "AQUACULTURE"
+   ],
+   "species": [
+    "fish"
+   ],
+   "images": [
+    "https://images.unsplash.com/photo-1439066615861-d1af74d74000?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 96,
+   "rating": 4.6
+  },
+  {
+   "key": "p1006",
+   "name": "Pond Probiotic Water Treatment, 5 kg",
+   "brand": "AquaCheck",
+   "vendor": "bluewater",
+   "category": "fishery",
+   "sub": "Pond & water quality",
+   "kind": "AGRI",
+   "price": 6400,
+   "compareAtPrice": null,
+   "unit": "tub",
+   "stock": 80,
+   "badges": [],
+   "attributes": {
+    "fish": [
+     "Tilapia",
+     "Catfish",
+     "Carp"
+    ],
+    "pack": [
+     "Under 25 kg"
+    ]
+   },
+   "details": {
+    "warnings": "Do not apply within 48 hours of using disinfectants or antibiotics in the pond.",
+    "composition": "Bacillus subtilis, B. licheniformis, Nitrosomonas and Nitrobacter spp. (≥ 1×10⁹ CFU/g) on a mineral carrier.",
+    "application": [
+     [
+      "Start of season",
+      "1 kg per 1,000 m³"
+     ],
+     [
+      "Maintenance",
+      "250 g per 1,000 m³ every 2 weeks"
+     ],
+     [
+      "After treatment or die-off",
+      "500 g per 1,000 m³"
+     ]
+    ]
+   },
+   "description": "Beneficial bacteria that break down uneaten feed and waste, lowering ammonia and keeping pond water clearer between water changes.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "AQUACULTURE"
+   ],
+   "species": [
+    "fish"
+   ],
+   "images": [
+    "https://images.unsplash.com/photo-1468581264429-2548ef9eb732?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 330,
+   "rating": 4.5
+  },
+  {
+   "key": "p701",
+   "name": "Broad-Spectrum Pour-On Wormer, 2.5 L",
+   "brand": "Meridian",
+   "vendor": "meridian",
+   "category": "veterinary",
+   "sub": "Parasite control",
+   "kind": "VET",
+   "price": 11800,
+   "compareAtPrice": null,
+   "unit": "pack",
+   "stock": 34,
+   "badges": [],
+   "attributes": {
+    "species": [
+     "Cattle"
+    ],
+    "rx": [
+     "Over the counter"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Active ingredient": "Ivermectin 0.5% w/v",
+     "Registration": "EPA/FDA approved (NADA 140-841)",
+     "Storage": "Below 25 °C, out of direct sunlight"
+    },
+    "warnings": "For animal treatment only. Wear nitrile gloves. Do not use in dogs, as it may cause fatal toxicity in some breeds. Dispose of empty containers safely.",
+    "composition": "Ivermectin 5 mg/ml in a spreading, rainfast vehicle.",
+    "dosage": [
+     [
+      "Dose rate",
+      "1 ml per 10 kg bodyweight"
+     ],
+     [
+      "Application",
+      "Along the midline of the back, withers to tailhead"
+     ],
+     [
+      "Max single dose",
+      "60 ml"
+     ]
+    ],
+    "withdrawal": [
+     [
+      "Meat",
+      "28 days"
+     ],
+     [
+      "Milk",
+      "Not for use in lactating dairy cattle producing milk for human consumption"
+     ]
+    ]
+   },
+   "description": "Ivermectin 0.5% w/v pour-on for treatment and control of gastrointestinal roundworms, lungworms, lice and mites in cattle.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "LIVESTOCK"
+   ],
+   "species": [
+    "cattle"
+   ],
+   "images": [
+    "https://images.unsplash.com/photo-1527153857715-3908f2bae5e8?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [
+    {
+     "name": "1 L · treats 20 head",
+     "price": 5400
+    },
+    {
+     "name": "2.5 L · treats 50 head",
+     "price": 11800
+    },
+    {
+     "name": "5 L · treats 100 head",
+     "price": 21200
+    }
+   ],
+   "popularity": 760,
+   "rating": 4.8
+  },
+  {
+   "key": "p702",
+   "name": "Monthly Flea & Tick Chewable for Dogs 10–20 kg, 6 ct",
+   "brand": "Meridian Companion",
+   "vendor": "meridian",
+   "category": "veterinary",
+   "sub": "Parasite control",
+   "kind": "VET",
+   "price": 9600,
+   "compareAtPrice": 10800,
+   "unit": "pack",
+   "stock": 0,
+   "badges": [],
+   "attributes": {
+    "species": [
+     "Dog"
+    ],
+    "rx": [
+     "Prescription (Rx)"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Dispensing": "Prescription (Rx), verified by a licensed pharmacist",
+     "Storage": "Room temperature"
+    },
+    "warnings": "Prescription only. Your veterinarian must authorise this order. We contact them directly once you upload or name your clinic at checkout. Use with caution in dogs with a history of seizures.",
+    "dosage": [
+     [
+      "Frequency",
+      "Once monthly, year-round"
+     ],
+     [
+      "Administration",
+      "Give with or without food"
+     ]
+    ],
+    "restock": "Dec 6"
+   },
+   "description": "Beef-flavoured monthly chewable that kills fleas before they lay eggs and controls four tick species.",
+   "requiresPrescription": true,
+   "coldChain": false,
+   "segments": [
+    "PET"
+   ],
+   "species": [
+    "dog"
+   ],
+   "images": [
+    "https://images.unsplash.com/photo-1450778869180-41d0601e046e?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [
+    {
+     "name": "2–4.5 kg",
+     "price": 9600
+    },
+    {
+     "name": "4.5–10 kg",
+     "price": 9600
+    },
+    {
+     "name": "10–20 kg",
+     "price": 9600
+    },
+    {
+     "name": "20–40 kg",
+     "price": 9600
+    }
+   ],
+   "popularity": 3300,
+   "rating": 4.9
+  },
+  {
+   "key": "p703",
+   "name": "Poultry Newcastle Disease Vaccine, 1,000 Doses",
+   "brand": "Meridian Biologics",
+   "vendor": "meridian",
+   "category": "veterinary",
+   "sub": "Vaccines & biologics",
+   "kind": "VET",
+   "price": 4200,
+   "compareAtPrice": null,
+   "unit": "vial",
+   "stock": 48,
+   "badges": [
+    "Cold chain"
+   ],
+   "attributes": {
+    "species": [
+     "Poultry"
+    ],
+    "rx": [
+     "Over the counter"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Strain": "B1, live",
+     "Storage": "2–8 °C, do not freeze",
+     "Delivery": "Insulated box with ice packs and data logger"
+    },
+    "warnings": "Use entire contents within 2 hours of reconstitution. Burn or disinfect empty vials.",
+    "dosage": [
+     [
+      "Route",
+      "Drinking water, eye-drop or coarse spray"
+     ],
+     [
+      "First dose",
+      "From 14 days of age"
+     ],
+     [
+      "Booster",
+      "Every 3–4 months in layers"
+     ]
+    ],
+    "withdrawal": [
+     [
+      "Meat & eggs",
+      "21 days"
+     ]
+    ]
+   },
+   "description": "Live attenuated (B1 strain) vaccine for the immunisation of healthy chickens against Newcastle disease. Shipped cold-chain with temperature logger.",
+   "requiresPrescription": false,
+   "coldChain": true,
+   "segments": [
+    "LIVESTOCK"
+   ],
+   "species": [
+    "chicken"
+   ],
+   "images": [
+    "https://images.unsplash.com/photo-1581594693702-fbdc51b2763b?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 450,
+   "rating": 4.7
+  },
+  {
+   "key": "p704",
+   "name": "Antiseptic Wound Spray, 250 ml",
+   "brand": "Meridian",
+   "vendor": "meridian",
+   "category": "veterinary",
+   "sub": "Wound care",
+   "kind": "VET",
+   "price": 1800,
+   "compareAtPrice": null,
+   "unit": "can",
+   "stock": 160,
+   "badges": [],
+   "attributes": {
+    "species": [
+     "Dog",
+     "Cat",
+     "Cattle",
+     "Horses",
+     "Goats & sheep"
+    ],
+    "rx": [
+     "Over the counter"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Active ingredient": "Chlorhexidine gluconate 0.5%"
+    },
+    "warnings": "Do not spray near eyes. Flammable aerosol.",
+    "dosage": [
+     [
+      "Application",
+      "Spray from 15–20 cm, 2–3 times daily until healed"
+     ]
+    ]
+   },
+   "description": "Chlorhexidine-based spray for cleaning minor cuts, abrasions and hoof wounds. Blue marker shows treated area.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "PET",
+    "LIVESTOCK"
+   ],
+   "species": [
+    "dog",
+    "cat",
+    "cattle",
+    "horse",
+    "goat",
+    "sheep"
+   ],
+   "images": [
+    "https://images.unsplash.com/photo-1628009368231-7bb7cfcb0def?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 1900,
+   "rating": 4.6
+  },
+  {
+   "key": "p801",
+   "name": "Organic Heirloom Vegetable Seed Collection",
+   "brand": "Terra Seed Co.",
+   "vendor": "terra",
+   "category": "agriculture",
+   "sub": "Seeds",
+   "kind": "AGRI",
+   "price": 2800,
+   "compareAtPrice": null,
+   "unit": "set",
+   "stock": 90,
+   "badges": [],
+   "attributes": {
+    "crop": [
+     "Vegetables"
+    ],
+    "diet": [
+     "Organic"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Varieties": "12",
+     "Germination": "Tested ≥ 85%",
+     "Packed for": "2027 season",
+     "Certification": "USDA Organic"
+    },
+    "application": [
+     [
+      "Sow indoors",
+      "Feb–Apr (tomato, pepper)"
+     ],
+     [
+      "Direct sow",
+      "Apr–Jul (bean, squash, chard)"
+     ],
+     [
+      "Spacing",
+      "On each packet"
+     ]
+    ]
+   },
+   "description": "12 open-pollinated varieties selected for California growing conditions: tomatoes, peppers, beans, chard, squash and herbs.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "LIVESTOCK"
+   ],
+   "species": [],
+   "images": [
+    "https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?w=1000&q=70&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1611735341450-74d61e660ad2?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 1240,
+   "rating": 4.8
+  },
+  {
+   "key": "p802",
+   "name": "Slow-Release NPK 15-15-15 Fertiliser, 25 kg",
+   "brand": "Terra Agronomics",
+   "vendor": "terra",
+   "category": "agriculture",
+   "sub": "Fertilisers",
+   "kind": "AGRI",
+   "price": 4600,
+   "compareAtPrice": 5200,
+   "unit": "bag",
+   "stock": 220,
+   "badges": [],
+   "attributes": {
+    "crop": [
+     "Vegetables",
+     "Cereals",
+     "Orchard"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Granule": "2–4 mm",
+     "Release": "8–10 weeks at 21 °C"
+    },
+    "warnings": "Store dry. Keep away from children and animals. Wash hands after use.",
+    "composition": "Total N 15% (NH₄ 8.5%, NO₃ 6.5%), P₂O₅ 15%, K₂O 15%, S 2%.",
+    "application": [
+     [
+      "Cereals",
+      "150–250 kg/ha at sowing"
+     ],
+     [
+      "Vegetables",
+      "40–60 g/m² pre-plant"
+     ],
+     [
+      "Orchard",
+      "0.5–1 kg/tree in spring"
+     ]
+    ],
+    "bulk": [
+     {
+      "min": 10,
+      "off": 0.06
+     },
+     {
+      "min": 40,
+      "off": 0.12
+     }
+    ],
+    "freight": true
+   },
+   "description": "Polymer-coated balanced granular feed releasing over 8–10 weeks. Reduces leaching versus straight NPK.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "LIVESTOCK"
+   ],
+   "species": [],
+   "images": [
+    "https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=1000&q=70&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1560493676-04071c5f467b?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 2050,
+   "rating": 4.6
+  },
+  {
+   "key": "p803",
+   "name": "Premium Pasture Seed Mix, 10 kg",
+   "brand": "Terra Seed Co.",
+   "vendor": "terra",
+   "category": "agriculture",
+   "sub": "Seeds",
+   "kind": "AGRI",
+   "price": 8900,
+   "compareAtPrice": null,
+   "unit": "bag",
+   "stock": 40,
+   "badges": [],
+   "attributes": {
+    "crop": [
+     "Pasture"
+    ]
+   },
+   "details": {
+    "composition": "Perennial ryegrass 45%, cocksfoot 20%, white clover 15%, red clover 10%, chicory 10%.",
+    "application": [
+     [
+      "Sowing rate",
+      "30–35 kg/ha"
+     ],
+     [
+      "Sow",
+      "Sep–Oct or Feb–Mar"
+     ]
+    ],
+    "freight": true
+   },
+   "description": "Perennial ryegrass, cocksfoot, white and red clover with chicory. Drought-tolerant mix for rotational grazing.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "LIVESTOCK"
+   ],
+   "species": [],
+   "images": [
+    "https://images.unsplash.com/photo-1592982537447-7440770cbfc9?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 380,
+   "rating": 4.7
+  },
+  {
+   "key": "p804",
+   "name": "OMRI Worm Castings Compost, 20 L",
+   "brand": "Terra Living Soils",
+   "vendor": "terra",
+   "category": "agriculture",
+   "sub": "Soil & compost",
+   "kind": "AGRI",
+   "price": 1900,
+   "compareAtPrice": null,
+   "unit": "bag",
+   "stock": 150,
+   "badges": [],
+   "attributes": {
+    "crop": [
+     "Vegetables",
+     "Orchard"
+    ],
+    "diet": [
+     "OMRI listed",
+     "Organic"
+    ]
+   },
+   "details": {
+    "application": [
+     [
+      "Top-dress",
+      "1–2 cm layer"
+     ],
+     [
+      "Potting mix",
+      "Up to 25% by volume"
+     ]
+    ]
+   },
+   "description": "Pure vermicast for transplants and top-dressing. Improves soil biology and water retention.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "LIVESTOCK"
+   ],
+   "species": [],
+   "images": [
+    "https://images.unsplash.com/photo-1500651230702-0e2d8a49d4ad?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 1680,
+   "rating": 4.9
+  },
+  {
+   "key": "p901",
+   "name": "Upper-Arm Blood Pressure Monitor",
+   "brand": "Corvel",
+   "vendor": "corvel",
+   "category": "health-equipment",
+   "sub": "Monitoring",
+   "kind": "EQUIPMENT",
+   "price": 6400,
+   "compareAtPrice": 7900,
+   "unit": "unit",
+   "stock": 70,
+   "badges": [
+    "FDA cleared"
+   ],
+   "attributes": {
+    "power": [
+     "Battery"
+    ],
+    "cert": [
+     "FDA cleared",
+     "Clinically validated"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Measurement range": "0–299 mmHg; pulse 40–180 bpm",
+     "Accuracy": "±3 mmHg / ±5% pulse",
+     "Cuff": "22–42 cm, pre-formed",
+     "Memory": "2 × 120 readings",
+     "Power": "4 × AA or USB-C",
+     "Connectivity": "Bluetooth LE",
+     "Warranty": "5 years"
+    },
+    "usage": "Sit for 5 minutes before measuring. Keep the cuff at heart level.",
+    "inBox": [
+     "Monitor",
+     "Wide-range cuff",
+     "4 × AA batteries",
+     "Storage case",
+     "Quick-start guide"
+    ]
+   },
+   "description": "Clinically validated oscillometric monitor with irregular-heartbeat detection and Bluetooth sync for two users.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "HUMAN"
+   ],
+   "species": [],
+   "images": [
+    "https://images.unsplash.com/photo-1631549916768-4119b2e5f926?w=1000&q=70&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1603398938378-e54eab446dde?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 2700,
+   "rating": 4.7
+  },
+  {
+   "key": "p902",
+   "name": "Adjustable Dumbbell Set, 2.5–24 kg",
+   "brand": "Groundwork",
+   "vendor": "corvel",
+   "category": "health-equipment",
+   "sub": "Fitness equipment",
+   "kind": "EQUIPMENT",
+   "price": 34900,
+   "compareAtPrice": 39900,
+   "unit": "pair",
+   "stock": 14,
+   "badges": [],
+   "attributes": {
+    "power": [
+     "Manual"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Weight range": "2.5–24 kg per dumbbell",
+     "Increments": "15",
+     "Dimensions": "43 × 21 × 23 cm each",
+     "Shipping weight": "52 kg",
+     "Warranty": "2 years"
+    },
+    "inBox": [
+     "2 dumbbells",
+     "2 trays"
+    ],
+    "freight": true
+   },
+   "description": "Dial-select from 2.5 to 24 kg in 15 increments. Replaces 15 pairs of dumbbells in one compact footprint.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "HUMAN"
+   ],
+   "species": [],
+   "images": [
+    "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=1000&q=70&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 520,
+   "rating": 4.8
+  },
+  {
+   "key": "p903",
+   "name": "Professional First Aid Kit, 180 Pieces",
+   "brand": "Corvel",
+   "vendor": "corvel",
+   "category": "health-equipment",
+   "sub": "First aid",
+   "kind": "EQUIPMENT",
+   "price": 4800,
+   "compareAtPrice": null,
+   "unit": "kit",
+   "stock": 88,
+   "badges": [],
+   "attributes": {
+    "power": [
+     "Manual"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Standard": "ANSI/ISEA Z308.1-2021 Class A+",
+     "Pieces": "180",
+     "Case": "Wall-mount ABS"
+    }
+   },
+   "description": "ANSI Class A+ workplace kit in a wall-mountable case. Compartments labelled by injury type.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "HUMAN"
+   ],
+   "species": [],
+   "images": [
+    "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 1300,
+   "rating": 4.6
+  },
+  {
+   "key": "p904",
+   "name": "Clinical Stethoscope, Dual Head",
+   "brand": "Corvel Clinical",
+   "vendor": "corvel",
+   "category": "health-equipment",
+   "sub": "Monitoring",
+   "kind": "EQUIPMENT",
+   "price": 11200,
+   "compareAtPrice": null,
+   "unit": "unit",
+   "stock": 26,
+   "badges": [],
+   "attributes": {
+    "power": [
+     "Manual"
+    ],
+    "cert": [
+     "Clinically validated"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Chestpiece": "Stainless steel",
+     "Tube": "69 cm, latex-free",
+     "Warranty": "5 years"
+    }
+   },
+   "description": "Tunable diaphragm and bell with a single-lumen 69 cm tube. For clinicians and veterinary professionals.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "HUMAN"
+   ],
+   "species": [],
+   "images": [
+    "https://images.unsplash.com/photo-1505751172876-fa1923c5c528?w=1000&q=70&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1532938911079-1b06ac7ceec7?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 410,
+   "rating": 4.9
+  },
+  {
+   "key": "p951",
+   "name": "Portable Single-Cow Milking Machine",
+   "brand": "Fieldline",
+   "vendor": "fieldline",
+   "category": "farm-equipment",
+   "sub": "Dairy equipment",
+   "kind": "EQUIPMENT",
+   "price": 129000,
+   "compareAtPrice": 145000,
+   "unit": "unit",
+   "stock": 6,
+   "badges": [],
+   "attributes": {
+    "power": [
+     "Mains"
+    ],
+    "species": [
+     "Cattle"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Pump": "0.55 kW oil-free rotary vane",
+     "Vacuum": "40–50 kPa adjustable",
+     "Pulsation": "60 ppm, 60:40",
+     "Bucket": "25 L stainless 304",
+     "Shipping weight": "68 kg",
+     "Warranty": "2 years parts"
+    },
+    "usage": "Commissioning video call included. Clean in place after every milking.",
+    "inBox": [
+     "Trolley with pump",
+     "25 L bucket",
+     "Cluster with 4 liners",
+     "Spare liner set",
+     "Cleaning brushes"
+    ],
+    "freight": true
+   },
+   "description": "Oil-free vacuum pump with pulsator and stainless bucket, on a two-wheel trolley. Milks 8–10 cows per hour.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "LIVESTOCK"
+   ],
+   "species": [
+    "cattle"
+   ],
+   "images": [
+    "https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [
+    {
+     "name": "Cow · 25 L bucket",
+     "price": 129000
+    },
+    {
+     "name": "Goat/sheep · 15 L bucket",
+     "price": 119000
+    }
+   ],
+   "popularity": 74,
+   "rating": 4.6
+  },
+  {
+   "key": "p952",
+   "name": "Solar Livestock Water Trough Pump Kit",
+   "brand": "Fieldline",
+   "vendor": "fieldline",
+   "category": "farm-equipment",
+   "sub": "Watering & feeding",
+   "kind": "EQUIPMENT",
+   "price": 64000,
+   "compareAtPrice": null,
+   "unit": "kit",
+   "stock": 9,
+   "badges": [],
+   "attributes": {
+    "power": [
+     "Solar"
+    ],
+    "species": [
+     "Cattle",
+     "Goats & sheep",
+     "Horses"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Panel": "200 W mono",
+     "Max head": "30 m",
+     "Flow": "Up to 2,400 L/day"
+    },
+    "freight": true
+   },
+   "description": "200 W panel, brushless DC pump and float valve. Lifts up to 30 m, enough for 40 head of cattle.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "LIVESTOCK"
+   ],
+   "species": [
+    "cattle",
+    "goat",
+    "sheep",
+    "horse"
+   ],
+   "images": [
+    "https://images.unsplash.com/photo-1592982537447-7440770cbfc9?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 96,
+   "rating": 4.4
+  },
+  {
+   "key": "p953",
+   "name": "Digital Veterinary Thermometer, Rapid Read",
+   "brand": "Fieldline Vet",
+   "vendor": "fieldline",
+   "category": "farm-equipment",
+   "sub": "Veterinary instruments",
+   "kind": "EQUIPMENT",
+   "price": 2400,
+   "compareAtPrice": null,
+   "unit": "unit",
+   "stock": 140,
+   "badges": [],
+   "attributes": {
+    "power": [
+     "Battery"
+    ],
+    "species": [
+     "Cattle",
+     "Goats & sheep",
+     "Horses",
+     "Dog",
+     "Cat"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Range": "32–43.9 °C",
+     "Accuracy": "±0.1 °C",
+     "Read time": "10 s"
+    }
+   },
+   "description": "10-second reading with fever alarm. Flexible waterproof tip for large and small animals.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "PET",
+    "LIVESTOCK"
+   ],
+   "species": [
+    "cattle",
+    "goat",
+    "sheep",
+    "horse",
+    "dog",
+    "cat"
+   ],
+   "images": [
+    "https://images.unsplash.com/photo-1579154204601-01588f351e67?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 900,
+   "rating": 4.7
+  },
+  {
+   "key": "p954",
+   "name": "Automatic Poultry Feeder, 20 kg",
+   "brand": "Fieldline",
+   "vendor": "fieldline",
+   "category": "farm-equipment",
+   "sub": "Watering & feeding",
+   "kind": "EQUIPMENT",
+   "price": 8600,
+   "compareAtPrice": null,
+   "unit": "unit",
+   "stock": 30,
+   "badges": [],
+   "attributes": {
+    "power": [
+     "Manual"
+    ],
+    "species": [
+     "Poultry"
+    ]
+   },
+   "details": {
+    "specs": {
+     "Capacity": "20 kg",
+     "Material": "Galvanised steel"
+    }
+   },
+   "description": "Treadle-operated galvanised feeder that keeps rodents and wild birds out. Holds a week of feed for 10 hens.",
+   "requiresPrescription": false,
+   "coldChain": false,
+   "segments": [
+    "LIVESTOCK"
+   ],
+   "species": [
+    "chicken"
+   ],
+   "images": [
+    "https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?w=1000&q=70&auto=format&fit=crop"
+   ],
+   "variants": [],
+   "popularity": 260,
+   "rating": 4.5
+  }
+ ],
+ "reviewPool": [
+  {
+   "name": "Dana R.",
+   "loc": "Oakland",
+   "rating": 5,
+   "title": "Exactly as described",
+   "body": "Arrived well packed and earlier than the estimate. Quality is consistently good. This is my third order.",
+   "helpful": 24
+  },
+  {
+   "name": "Marcus T.",
+   "loc": "Fresno",
+   "rating": 5,
+   "title": "Reliable supplier",
+   "body": "Delivery driver called ahead and placed it where I asked. The vendor answered a question within the hour.",
+   "helpful": 17
+  },
+  {
+   "name": "Priya S.",
+   "loc": "Berkeley",
+   "rating": 4,
+   "title": "Very good, one small issue",
+   "body": "Product itself is excellent. Packaging could use less plastic, but the vendor said they are switching suppliers next month.",
+   "helpful": 9
+  },
+  {
+   "name": "Elena V.",
+   "loc": "Petaluma",
+   "rating": 5,
+   "title": "Better than the farm store",
+   "body": "Price is fair, and having it delivered to the ranch saves me a two-hour round trip.",
+   "helpful": 31
+  },
+  {
+   "name": "Tom W.",
+   "loc": "Davis",
+   "rating": 3,
+   "title": "Good but slow",
+   "body": "Took a day longer than quoted. Support was apologetic and refunded the delivery fee without me asking.",
+   "helpful": 6
+  }
+ ],
+ "customer": {
+  "id": "cus_2Q81",
+  "first": "Jordan",
+  "last": "Ellison",
+  "email": "jordan.ellison@example.com",
+  "phone": "(510) 555-0142",
+  "memberSince": "March 2024",
+  "addresses": [
+   {
+    "id": "a1",
+    "label": "Home",
+    "name": "Jordan Ellison",
+    "line1": "2140 Lakeshore Ave",
+    "line2": "Apt 3B",
+    "city": "Oakland",
+    "state": "CA",
+    "zip": "94606",
+    "phone": "(510) 555-0142",
+    "default": true,
+    "notes": "Buzzer 3B. Leave with concierge if out."
+   },
+   {
+    "id": "a2",
+    "label": "Ranch",
+    "name": "Jordan Ellison",
+    "line1": "7700 Bodega Ave",
+    "line2": "",
+    "city": "Petaluma",
+    "state": "CA",
+    "zip": "94952",
+    "phone": "(510) 555-0142",
+    "default": false,
+    "notes": "Gate code 4417. Feed store deliveries to the barn on the left."
+   }
+  ]
+ },
+ "popularSearches": [
+  "dog food",
+  "tilapia feed",
+  "layer pellets",
+  "pullets",
+  "magnesium",
+  "olive oil",
+  "blood pressure monitor",
+  "pour-on wormer",
+  "coffee beans",
+  "fertiliser"
+ ]
+}

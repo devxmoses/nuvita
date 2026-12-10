@@ -300,6 +300,8 @@ export class ProductsService {
             skip:(page-1)*limit,
             take:limit,
             include:CARD_INCLUDE,
+            // detail sections are product-page only; cards never render them
+            omit:{details:true},
           }),
           this.prisma.product.count({where}),
         ]);
@@ -408,6 +410,7 @@ export class ProductsService {
       orderBy:[{soldCount:'desc'}, {id:'asc'}],
       take:Math.min(Math.max(limit, 1), 24),
       include:CARD_INCLUDE,
+      omit:{details:true},
     });
     return Promise.all(rows.map((row)=>this.withImageUrls(row)));
   }
