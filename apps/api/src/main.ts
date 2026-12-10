@@ -1,3 +1,5 @@
+// must stay the first import: Sentry instruments modules as they load
+import './instrument';
 import { NestFactory} from '@nestjs/core';
 import { Logger } from '@nestjs/common';
 import { AppModule } from './app.module';

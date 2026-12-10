@@ -2,6 +2,7 @@ import { ExceptionFilter, Catch, ArgumentsHost, HttpException, HttpStatus,} from
 import { HttpAdapterHost } from '@nestjs/core';
 import { Prisma } from '../../../generated/prisma/client';
 import { HTTP_LOGGER, LoggedRequest, writeHttpLog } from '../http-log';
+import * as Sentry from '@sentry/nestjs';
 
 @Catch()
 export class CatchEveryFilter implements ExceptionFilter {
@@ -48,6 +49,18 @@ export class CatchEveryFilter implements ExceptionFilter {
             HTTP_LOGGER.error('Unexpected error', exception as Error);
 
         }    
+
+        // 4xx is the client's mistake and expected; only server faults are
+        // worth an alert. A no-op unless SENTRY_DSN initialised Sentry.
+        if(httpStatus >= 500){
+            const request = ctx.getRequest<{ id?: string; headers?: Record<string, unknown>; user?: { id?: string } }>();
+            Sentry.withScope((scope)=>{
+                const requestId = request?.id ?? request?.headers?.['x-request-id'];
+                if(requestId) scope.setTag('request_id', String(requestId));
+                if(request?.user?.id) scope.setUser({ id: request.user.id });
+                Sentry.captureException(exception);
+            });
+        }
 
         const responseBody = {
             statusCode: httpStatus,

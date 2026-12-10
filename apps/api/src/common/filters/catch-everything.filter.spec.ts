@@ -1,3 +1,8 @@
+jest.mock('@sentry/nestjs', () => ({
+  withScope: jest.fn((fn: (scope: unknown) => void) => fn({ setTag: jest.fn(), setUser: jest.fn() })),
+  captureException: jest.fn(),
+}));
+import * as Sentry from '@sentry/nestjs';
 import { BadRequestException, ConflictException, Logger } from '@nestjs/common';
 import { CatchEveryFilter } from './catch-everything.filter';
 import { Prisma } from '../../../generated/prisma/client';
@@ -121,6 +126,22 @@ describe('CatchEveryFilter', () => {
       filter.catch(new ConflictException('x'), host());
 
       expect(reply).toHaveBeenCalled();
+    });
+  });
+
+  describe('error tracking', () => {
+    beforeEach(() => jest.spyOn(console, 'error').mockImplementation(() => undefined));
+
+    it('reports an unexpected error to Sentry', () => {
+      const boom = new Error('database exploded');
+      filter.catch(boom, host());
+      expect(Sentry.captureException).toHaveBeenCalledWith(boom);
+    });
+
+    it('does not report a 4xx: that is the client, not a fault', () => {
+      (Sentry.captureException as jest.Mock).mockClear();
+      filter.catch(new BadRequestException('nope'), host());
+      expect(Sentry.captureException).not.toHaveBeenCalled();
     });
   });
 });
