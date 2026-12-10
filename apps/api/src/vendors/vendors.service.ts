@@ -275,7 +275,7 @@ export class VendorsService {
   // the public listing deliberately hides
   async findProductsForOwner(vendorId:string){
     await this.findOne(vendorId);
-    return this.prisma.product.findMany({
+    const products = await this.prisma.product.findMany({
       where:{vendorId},
       orderBy:[{isActive:'desc'}, {updatedAt:'desc'}],
       include:{
@@ -283,7 +283,12 @@ export class VendorsService {
         images:{orderBy:[{position:'asc'}, {createdAt:'asc'}], take:1},
         variants:{orderBy:{price:'asc'}},
       },
+      omit:{details:true},
     });
+    return Promise.all(products.map(async (product)=>({
+      ...product,
+      images:await Promise.all(product.images.map(async (image)=>({...image, url:await this.storage.displayUrl(image.key)}))),
+    })));
   }
 
   async update(id: string, updateVendorDto: UpdateVendorDto) {

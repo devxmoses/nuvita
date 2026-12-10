@@ -73,7 +73,9 @@ const daysAgo = (days: number, hour = between(7, 21)) => {
     const d = new Date();
     d.setUTCDate(d.getUTCDate() - days);
     d.setUTCHours(hour, between(0, 59), 0, 0);
-    return d;
+    // "today" must not land later than now
+    const now = Date.now();
+    return d.getTime() > now ? new Date(now - between(5, 240) * 60000) : d;
 };
 
 const OWNER_NAMES: Record<string, string> = {
@@ -403,6 +405,11 @@ async function seedDemo() {
                 },
             });
         }
+
+        // a vendor's species suggestion waiting in the admin review queue
+        await db.species.create({
+            data: { name: 'Alpaca', slug: 'alpaca', segment: 'LIVESTOCK', isApproved: false, suggestedById: vendorByKey.get('fieldline')!.ownerId },
+        });
 
         // ------------------------------------------------------------ notifications
         const notes: { userId: string; type: NotificationType; title: string; body: string; data: Prisma.InputJsonValue; createdAt: Date; readAt?: Date }[] = [
