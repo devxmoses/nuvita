@@ -6,6 +6,7 @@ import { Icon } from '../icon';
 import { useCart, useUpdateCartLine } from '@/lib/hooks';
 import { money } from '@/lib/format';
 import { QtyStepper } from '../qty-stepper';
+import { Portal } from '../portal';
 
 // Slide-over cart. Lines are grouped by vendor, because each vendor ships its
 // own part - the same idea the cart page and checkout follow.
@@ -48,7 +49,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
     const subtotal = items.reduce((n, i) => n + (i.variant?.price ?? i.product.price) * i.quantity, 0);
 
     return (
-        <>
+        <Portal>
             <div className={`overlay ${open ? 'is-open' : 'pointer-events-none'}`} onClick={onClose} aria-hidden="true" />
             <aside ref={panel} className={`drawer ${open ? 'is-open' : ''}`} aria-label="Your cart" aria-hidden={!open} inert={!open}>
                 <div className="flex items-center justify-between px-5 h-16 border-b border-line">
@@ -102,6 +103,6 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                     </div>
                 )}
             </aside>
-        </>
+        </Portal>
     );
 }

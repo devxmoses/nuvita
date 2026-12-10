@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Icon, type IconName } from '../icon';
 import { SearchBox } from './search-box';
+import { Portal } from '../portal';
 import type { Market } from '@/lib/types';
 
 export function MobileNav({ markets, deliveringTo }: { markets: Market[]; deliveringTo?: string }) {
@@ -18,13 +19,16 @@ export function MobileNav({ markets, deliveringTo }: { markets: Market[]; delive
                 <button type="button" className="btn btn-ghost btn-icon h-11 w-11" onClick={() => setOpen(true)} aria-label="Open menu"><Icon name="menu" /></button>
             </div>
             {searching && (
+                <Portal>
                 <div className="fixed inset-0 z-50 bg-surface flex flex-col" role="dialog" aria-modal="true" aria-label="Search">
                     <div className="flex items-center gap-2 p-3 border-b border-line">
                         <button type="button" className="btn btn-ghost btn-icon" onClick={() => setSearching(false)} aria-label="Close search"><Icon name="chevronLeft" /></button>
                         <div className="flex-1"><SearchBox markets={markets} autoFocus onDone={() => setSearching(false)} /></div>
                     </div>
                 </div>
+                </Portal>
             )}
+            <Portal>
             <div className={`overlay ${open ? 'is-open' : 'pointer-events-none'}`} onClick={() => setOpen(false)} aria-hidden="true" />
             <aside className={`drawer drawer-left !w-[min(340px,100vw)] ${open ? 'is-open' : ''}`} aria-label="Menu" inert={!open}>
                 <div className="flex items-center justify-between px-4 h-14 border-b border-line">
@@ -59,6 +63,7 @@ export function MobileNav({ markets, deliveringTo }: { markets: Market[]; delive
                     </ul>
                 </div>
             </aside>
+            </Portal>
         </>
     );
 }

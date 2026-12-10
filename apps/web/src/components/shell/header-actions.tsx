@@ -8,6 +8,7 @@ import { NotificationBell } from './notification-bell';
 import { useCartCount } from '@/lib/hooks';
 import { useSession } from '../providers';
 import { logout } from '@/lib/actions/auth';
+import { Portal } from '../portal';
 
 export function HeaderActions({ socketUrl, firstName }: { socketUrl: string; firstName?: string }) {
     const session = useSession();
@@ -79,7 +80,7 @@ export function HeaderActions({ socketUrl, firstName }: { socketUrl: string; fir
 
 function SignInPrompt({ onClose }: { onClose: () => void }) {
     return (
-        <>
+        <Portal>
             <div className="overlay is-open" onClick={onClose} aria-hidden="true" />
             <aside className="drawer is-open" aria-label="Your cart">
                 <div className="flex items-center justify-between px-5 h-16 border-b border-line">
@@ -95,6 +96,6 @@ function SignInPrompt({ onClose }: { onClose: () => void }) {
                     </div>
                 </div>
             </aside>
-        </>
+        </Portal>
     );
 }
