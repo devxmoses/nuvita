@@ -351,7 +351,9 @@ async function seedDemo() {
         // a cart across four vendors, one of which does not deliver to Oakland -
         // the quote shows that group as undeliverable until the ranch address is chosen
         const cart = await db.cart.create({ data: { userId: jordan.id } });
-        for (const line of [lineFor(gh[0]), lineFor(pf[1] ?? pf[0]), lineFor(vi[0]), lineFor(rw[2] ?? rw[0])]) {
+        // in-stock products only: the demo cart should be checkout-ready at the ranch
+            const stocked = (list: SeededProduct[]) => list.find((p) => (catalog.products.find((c) => c.key && c.name === p.name)?.stock ?? 0) > 0) ?? list[0];
+            for (const line of [lineFor(gh[0]), lineFor(pf[1] ?? pf[0]), lineFor(stocked(vi)), lineFor(rw[2] ?? rw[0])]) {
             await db.cartItem.create({ data: { cartId: cart.id, productId: line.product.id, variantId: line.variant?.id ?? null, quantity: 1 } });
         }
 
