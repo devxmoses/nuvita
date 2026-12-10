@@ -1,5 +1,5 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Request } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiParam } from '@nestjs/swagger';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Request, Query } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { CartsService } from './carts.service';
 import { AddCartItemDto } from './dto/add-cart-item.dto';
 import { UpdateCartItemDto } from './dto/update-cart-item.dto';
@@ -17,6 +17,15 @@ export class CartsController {
   @Get()
   getCart(@Request() req){
     return this.cartsService.getCart(req.user.id)
+  }
+
+  @ApiOperation({ summary: 'Preview checkout: your cart split per vendor, priced against an address' })
+  @ApiQuery({ name: 'addressId', required: false, description: 'Defaults to your default address' })
+  @ApiResponse({ status: 200, description: 'Groups, delivery per vendor, totals, and whether checkout can proceed' })
+  @ApiResponse({ status: 404, description: 'Address is not yours' })
+  @Get('quote')
+  quote(@Request() req, @Query('addressId') addressId?: string){
+    return this.cartsService.quote(req.user.id, addressId);
   }
 
   @ApiOperation({ summary: 'Add a product to your cart (increments if already present)' })

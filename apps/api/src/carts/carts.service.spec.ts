@@ -2,10 +2,13 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { CartsService } from './carts.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { DeliveryZonesService } from '../delivery-zones/delivery-zones.service';
+import { StorageService } from '../uploads/storage.service';
 
 describe('CartsService', () => {
   let service: CartsService;
   let prisma: any;
+  let zones: { resolve: jest.Mock };
 
   const PRODUCT = {
     id: 'p1', name: 'Cold Pressed Ginger Shot 250ml', price: 4999,
@@ -22,6 +25,7 @@ describe('CartsService', () => {
     prisma = {
       product: { findUnique: jest.fn().mockResolvedValue(PRODUCT) },
       productVariant: { findUnique: jest.fn().mockResolvedValue(VARIANT) },
+      address: { findFirst: jest.fn() },
       cart: {
         findUnique: jest.fn().mockResolvedValue(CART),
         upsert: jest.fn().mockResolvedValue(CART),
@@ -36,7 +40,12 @@ describe('CartsService', () => {
     };
 
     const module: TestingModule = await Test.createTestingModule({
-      providers: [CartsService, { provide: PrismaService, useValue: prisma }],
+      providers: [
+        CartsService,
+        { provide: PrismaService, useValue: prisma },
+        { provide: DeliveryZonesService, useValue: (zones = { resolve: jest.fn() }) },
+        { provide: StorageService, useValue: { displayUrl: jest.fn(async (key: string) => `https://img/${key}`) } },
+      ],
     }).compile();
 
     service = module.get<CartsService>(CartsService);
@@ -45,13 +54,14 @@ describe('CartsService', () => {
   afterEach(() => jest.clearAllMocks());
 
   describe('getCart', () => {
-    it('loads the cart by userId with its items, products and variants', async () => {
+    it('loads the cart by userId with its items, products, vendors and variants', async () => {
+      prisma.cart.findUnique.mockResolvedValue({ ...CART, items: [] });
       await service.getCart('u1');
 
-      expect(prisma.cart.findUnique).toHaveBeenCalledWith({
-        where: { userId: 'u1' },
-        include: { items: { include: { product: true, variant: true } } },
-      });
+      const args = prisma.cart.findUnique.mock.calls[0][0];
+      expect(args.where).toEqual({ userId: 'u1' });
+      expect(args.include.items.include.variant).toBe(true);
+      expect(args.include.items.include.product.include.vendor).toBeDefined();
     });
 
     it('returns an empty cart shape without creating a row', async () => {
@@ -251,6 +261,69 @@ describe('CartsService', () => {
 
       await expect(service.clearCart('u1')).resolves.toBeUndefined();
       expect(prisma.cartItem.deleteMany).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('quote', () => {
+    const line = (id: string, vendorId: string, price: number, quantity: number, stock = 10) => ({
+      id, quantity, variant: null,
+      product: { id: `p-${id}`, vendorId, price, stock, isActive: true, images: [], vendor: { id: vendorId, name: vendorId } },
+    });
+    const ADDRESS = { id: 'a1', country: 'US', state: 'CA', city: 'Oakland' };
+
+    beforeEach(() => {
+      prisma.cart.findUnique.mockResolvedValue({
+        ...CART,
+        items: [line('i1', 'greenhollow', 1000, 2), line('i2', 'ridgeway', 2350, 1)],
+      });
+      prisma.address.findFirst.mockResolvedValue(ADDRESS);
+    });
+
+    it('groups lines per vendor and prices each against the address', async () => {
+      zones.resolve.mockImplementation(async (vendorId: string) => ({ zoneId: 'z', zoneName: 'Bay', fee: vendorId === 'greenhollow' ? 499 : 1400 }));
+
+      const quote = await service.quote('u1');
+
+      expect(quote.groups.map((g: any) => [g.vendor.id, g.subtotal, g.delivery.fee])).toEqual([
+        ['greenhollow', 2000, 499],
+        ['ridgeway', 2350, 1400],
+      ]);
+      expect(quote.total).toBe(2000 + 499 + 2350 + 1400);
+      expect(quote.canCheckout).toBe(true);
+    });
+
+    it('reports a vendor that does not deliver there, and leaves it out of the total', async () => {
+      zones.resolve.mockImplementation(async (vendorId: string) => (vendorId === 'ridgeway' ? null : { zoneId: 'z', zoneName: 'Bay', fee: 0 }));
+
+      const quote = await service.quote('u1');
+
+      expect(quote.groups.find((g: any) => g.vendor.id === 'ridgeway')!.deliverable).toBe(false);
+      expect(quote.total).toBe(2000);
+      expect(quote.canCheckout).toBe(false);
+    });
+
+    it('flags a line with less stock than requested', async () => {
+      prisma.cart.findUnique.mockResolvedValue({ ...CART, items: [line('i1', 'greenhollow', 1000, 5, 2)] });
+      zones.resolve.mockResolvedValue({ zoneId: 'z', zoneName: 'Bay', fee: 0 });
+
+      const quote = await service.quote('u1');
+
+      expect(quote.groups[0].problems).toEqual([{ itemId: 'i1', reason: 'stock', available: 2 }]);
+      expect(quote.canCheckout).toBe(false);
+    });
+
+    it('404s for an address that is not the caller\'s', async () => {
+      prisma.address.findFirst.mockResolvedValue(null);
+      await expect(service.quote('u1', 'someone-elses')).rejects.toThrow(NotFoundException);
+    });
+
+    it('cannot check out without any address', async () => {
+      prisma.address.findFirst.mockResolvedValue(null);
+
+      const quote = await service.quote('u1');
+
+      expect(quote.groups.every((g: any) => g.deliverable === null)).toBe(true);
+      expect(quote.canCheckout).toBe(false);
     });
   });
 });

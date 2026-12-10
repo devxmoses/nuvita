@@ -2,17 +2,119 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { AddCartItemDto } from './dto/add-cart-item.dto';
 import {  UpdateCartItemDto } from './dto/update-cart-item.dto';
 import { PrismaService } from '../prisma/prisma.service';
+import { DeliveryZonesService } from '../delivery-zones/delivery-zones.service';
+import { StorageService } from '../uploads/storage.service';
+
+export type QuoteProblem = { itemId:string; reason:'unavailable'|'stock'; available?:number };
+
+// A cart line with what the cart drawer and checkout show: the product with its
+// vendor and thumbnail, and the chosen variant.
+const LINE_INCLUDE = {
+  product:{
+    include:{
+      vendor:{select:{id:true, name:true, slug:true, city:true}},
+      images:{orderBy:[{position:'asc' as const}, {createdAt:'asc' as const}], take:1},
+    },
+  },
+  variant:true,
+};
 
 @Injectable()
 export class CartsService {
-  constructor(private readonly prisma:PrismaService){}
+  constructor(
+    private readonly prisma:PrismaService,
+    private readonly deliveryZones:DeliveryZonesService,
+    private readonly storage:StorageService,
+  ){}
 
   async getCart(userId:string){
     const cart = await this.prisma.cart.findUnique({
       where:{userId},
-      include:{items:{include:{product:true, variant:true}}},
+      include:{items:{include:LINE_INCLUDE, orderBy:{createdAt:'asc'}}},
     });
-    return cart ?? {userId,items:[]};
+    const items = await Promise.all((cart?.items ?? []).map(async (item)=>({
+      ...item,
+      product:{
+        ...item.product,
+        images:await Promise.all(item.product.images.map(async (image)=>({
+          ...image,
+          url:await this.storage.displayUrl(image.key),
+        }))),
+      },
+    })));
+    // same item type either way, so callers never meet a never[]
+    return cart ? {...cart, items} : {userId, items};
+  }
+
+  // What checkout will charge, before it charges it: the cart split into one
+  // group per vendor, each priced against the chosen address with the same
+  // resolver checkout uses. A vendor that does not deliver there is reported
+  // rather than thrown, so the page can say which shipment is the problem.
+  // Prices are read live, so the quote is only a preview - POST /orders
+  // recomputes everything inside its transaction.
+  async quote(userId:string, addressId?:string){
+    const cart = await this.getCart(userId);
+
+    const address = addressId
+      ? await this.prisma.address.findFirst({where:{id:addressId, userId}})
+      : await this.prisma.address.findFirst({where:{userId}, orderBy:[{isDefault:'desc'}, {createdAt:'asc'}]});
+    if(addressId && !address) throw new NotFoundException(`Address with ID ${addressId} not found`);
+
+    type Line = (typeof cart.items)[number];
+    const byVendor = new Map<string, Line[]>();
+    for(const item of cart.items){
+      const lines = byVendor.get(item.product.vendorId) ?? [];
+      lines.push(item);
+      byVendor.set(item.product.vendorId, lines);
+    }
+
+    const groups:{
+      vendor:Line['product']['vendor'];
+      items:Line[];
+      subtotal:number;
+      delivery:Awaited<ReturnType<DeliveryZonesService['resolve']>>;
+      deliverable:boolean|null;
+      problems:QuoteProblem[];
+    }[] = [];
+    for(const [vendorId, items] of byVendor){
+      const subtotal = items.reduce((sum, item)=>sum + (item.variant?.price ?? item.product.price) * item.quantity, 0);
+      const problems = items.flatMap((item):QuoteProblem[]=>{
+        const available = item.variant ? item.variant.stock : item.product.stock;
+        if(!item.product.isActive || (item.variant && !item.variant.isActive)) return [{itemId:item.id, reason:'unavailable'}];
+        if(available < item.quantity) return [{itemId:item.id, reason:'stock', available}];
+        return [];
+      });
+
+      const delivery = address
+        ? await this.deliveryZones.resolve(vendorId, {country:address.country, state:address.state, city:address.city}, subtotal)
+        : null;
+
+      groups.push({
+        vendor:items[0].product.vendor,
+        items,
+        subtotal,
+        delivery,
+        // unknown until there is an address to price against
+        deliverable:address ? delivery !== null : null,
+        problems,
+      });
+    }
+
+    const billable = groups.filter((group)=>group.deliverable !== false);
+    const itemsTotal = billable.reduce((sum, group)=>sum + group.subtotal, 0);
+    const deliveryTotal = billable.reduce((sum, group)=>sum + (group.delivery?.fee ?? 0), 0);
+
+    return {
+      address,
+      groups,
+      itemCount:cart.items.reduce((sum, item)=>sum + item.quantity, 0),
+      itemsTotal,
+      deliveryTotal,
+      total:itemsTotal + deliveryTotal,
+      // checkout refuses the whole cart while any of these is true
+      canCheckout:Boolean(address) && groups.length > 0
+        && groups.every((group)=>group.deliverable === true && group.problems.length === 0),
+    };
   }
 
   private async resolveLine(productId:string, variantId?:string){
