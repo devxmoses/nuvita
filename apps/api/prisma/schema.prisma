@@ -47,26 +47,32 @@ model RefreshToken {
 }
 
 model Vendor {
-  id            String         @id @default(cuid())
-  name          String
-  slug          String         @unique
-  description   String?
-  ownerId       String
-  owner         User           @relation(fields: [ownerId], references: [id])
-  isApproved    Boolean        @default(false)
-  approvedAt    DateTime?
-  logoKey       String?
+  id              String         @id @default(cuid())
+  name            String
+  slug            String         @unique
+  description     String?
+  ownerId         String
+  owner           User           @relation(fields: [ownerId], references: [id])
+  isApproved      Boolean        @default(false)
+  approvedAt      DateTime?
+  logoKey         String?
   // storefront presentation, shown on vendor cards and the storefront page
-  tagline       String?
-  city          String?
-  coverImageUrl String?
-  brandColor    String?
-  products      Product[]
-  orderItems    OrderItem[]
-  vendorOrders  VendorOrder[]
-  deliveryZones DeliveryZone[]
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
+  tagline         String?
+  city            String?
+  coverImageUrl   String?
+  brandColor      String?
+  // Stripe Connect: the vendor's connected account and whether Stripe lets it
+  // receive transfers yet (onboarding finished, identity verified)
+  stripeAccountId String?        @unique
+  payoutsEnabled  Boolean        @default(false)
+  // the platform's cut for this vendor; null means PLATFORM_COMMISSION_RATE
+  commissionRate  Float?
+  products        Product[]
+  orderItems      OrderItem[]
+  vendorOrders    VendorOrder[]
+  deliveryZones   DeliveryZone[]
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
 
   @@index([isApproved])
 }
@@ -260,21 +266,38 @@ enum VendorOrderStatus {
   CANCELLED
 }
 
+// A vendor order's settlement: NOT_DUE until delivered, then PENDING until the
+// transfer to the vendor's Stripe account succeeds.
+enum PayoutStatus {
+  NOT_DUE
+  PENDING
+  PAID
+  FAILED
+}
+
 model VendorOrder {
-  id          String            @id @default(cuid())
-  orderId     String
-  order       Order             @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  vendorId    String
-  vendor      Vendor            @relation(fields: [vendorId], references: [id])
-  status      VendorOrderStatus @default(PENDING)
-  subtotal    Int
-  deliveryFee Int               @default(0)
-  items       OrderItem[]
-  createdAt   DateTime          @default(now())
-  updatedAt   DateTime          @updatedAt
+  id               String            @id @default(cuid())
+  orderId          String
+  order            Order             @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  vendorId         String
+  vendor           Vendor            @relation(fields: [vendorId], references: [id])
+  status           VendorOrderStatus @default(PENDING)
+  subtotal         Int
+  deliveryFee      Int               @default(0)
+  // fixed at delivery, so a later change to the rate never rewrites history
+  commissionRate   Float?
+  commissionAmount Int?
+  payoutAmount     Int?
+  payoutStatus     PayoutStatus      @default(NOT_DUE)
+  stripeTransferId String?           @unique
+  paidOutAt        DateTime?
+  items            OrderItem[]
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
 
   @@unique([orderId, vendorId])
   @@index([vendorId, status])
+  @@index([vendorId, payoutStatus])
 }
 
 model OrderItem {

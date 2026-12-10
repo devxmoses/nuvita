@@ -1,3 +1,4 @@
+import { PayoutsService } from '../payouts/payouts.service';
 import { Test, TestingModule } from '@nestjs/testing';
 import { OrderEventsListener } from './order-events.listener';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -11,6 +12,7 @@ describe('OrderEventsListener', () => {
   let notifications: { create: jest.Mock; createMany: jest.Mock };
   let email: Record<string, jest.Mock>;
   let cache: ReturnType<typeof cacheServiceMock>;
+  let payouts: { settle: jest.Mock };
 
   const PLACED: OrderPlacedEvent = {
     orderId: 'o1',
@@ -39,6 +41,7 @@ describe('OrderEventsListener', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         OrderEventsListener,
+                { provide: PayoutsService, useValue: (payouts = { settle: jest.fn() }) },
         { provide: NotificationsService, useValue: notifications },
         { provide: EmailProducer, useValue: email },
         { provide: CacheService, useValue: (cache = cacheServiceMock()) },
@@ -158,6 +161,21 @@ describe('OrderEventsListener', () => {
       expect(email.orderStatusChanged).toHaveBeenCalledWith(
         expect.objectContaining({ status: 'SHIPPED', vendorName: 'Green Valley' }),
       );
+    });
+  });
+
+  describe('vendor-order delivered', () => {
+    const CHANGED = {
+      orderId: 'o1', vendorOrderId: 'vo1', buyerId: 'buyer1', vendorId: 'v1',
+      vendorName: 'Green Valley', from: 'SHIPPED' as const, to: 'SHIPPED' as const,
+    };
+
+    it('settles the payout when a vendor order is delivered, and only then', async () => {
+      await listener.onVendorOrderStatusChanged({ ...CHANGED, to: 'DELIVERED' as const });
+      await listener.onVendorOrderStatusChanged({ ...CHANGED, to: 'SHIPPED' });
+
+      expect(payouts.settle).toHaveBeenCalledTimes(1);
+      expect(payouts.settle).toHaveBeenCalledWith(CHANGED.vendorOrderId);
     });
   });
 

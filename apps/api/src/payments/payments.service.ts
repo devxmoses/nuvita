@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, ForbiddenException, Injectable,
 import { PrismaService } from '../prisma/prisma.service';
 import Stripe from 'stripe';
 import { ConfigService } from '@nestjs/config';
+import { PayoutsService } from '../payouts/payouts.service';
 
 export type PaymentsMode = 'stripe' | 'demo' | 'disabled';
 
@@ -14,7 +15,8 @@ export class PaymentsService {
 
     constructor(
         private readonly prisma: PrismaService,
-        private readonly configService: ConfigService
+        private readonly configService: ConfigService,
+        private readonly payouts: PayoutsService,
     ){
         const key = this.configService.get<string>('STRIPE_SECRET_KEY');
         this.stripe = key ? new Stripe(key) : undefined;
@@ -138,6 +140,10 @@ export class PaymentsService {
                 break;
             case 'payment_intent.payment_failed':
                 await this.recordFailed((event.data.object as Stripe.PaymentIntent).id);
+                break;
+            // a vendor finished (or lost) Connect verification: hold or release payouts
+            case 'account.updated':
+                await this.payouts.applyAccountState(event.data.object as Stripe.Account);
                 break;
         }
 

@@ -3,6 +3,7 @@ import { BadRequestException, ConflictException, ForbiddenException, NotFoundExc
 import { ConfigService } from '@nestjs/config';
 import { PaymentsService } from './payments.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { PayoutsService } from '../payouts/payouts.service';
 
 describe('PaymentsService webhook', () => {
   let service: PaymentsService;
@@ -25,6 +26,7 @@ describe('PaymentsService webhook', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         PaymentsService,
+        { provide: PayoutsService, useValue: { applyAccountState: jest.fn(), settle: jest.fn() } },
         { provide: PrismaService, useValue: prisma },
         { provide: ConfigService, useValue: { get: jest.fn().mockReturnValue('sk_test_x') } },
       ],
@@ -134,6 +136,7 @@ describe('PaymentsService createIntent', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         PaymentsService,
+        { provide: PayoutsService, useValue: { applyAccountState: jest.fn(), settle: jest.fn() } },
         { provide: PrismaService, useValue: prisma },
         { provide: ConfigService, useValue: { get: jest.fn().mockReturnValue('sk_test_x') } },
       ],
@@ -222,6 +225,7 @@ describe('PaymentsService modes, sync and demo', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         PaymentsService,
+        { provide: PayoutsService, useValue: { applyAccountState: jest.fn(), settle: jest.fn() } },
         { provide: PrismaService, useValue: prisma },
         { provide: ConfigService, useValue: { get: jest.fn((k: string) => env[k]) } },
       ],

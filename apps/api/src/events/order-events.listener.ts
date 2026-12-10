@@ -6,6 +6,7 @@ import { CacheService } from '../cache/cache.service';
 import { CacheNamespace } from '../cache/cache-keys';
 import { formatMoney } from '../mail/money';
 import { DomainEvent } from './domain-events';
+import { PayoutsService } from '../payouts/payouts.service';
 // `import type` is required here: these appear in @OnEvent-decorated signatures,
 // and with emitDecoratorMetadata TypeScript would otherwise emit a runtime
 // reference to an interface that does not exist once compiled.
@@ -24,6 +25,7 @@ export class OrderEventsListener {
         private readonly notifications: NotificationsService,
         private readonly email: EmailProducer,
         private readonly cache: CacheService,
+        private readonly payouts: PayoutsService,
     ) {}
 
     // Listeners are async and NOT awaited by the emitter, so a slow or broken
@@ -107,6 +109,12 @@ export class OrderEventsListener {
 
     @OnEvent(DomainEvent.VendorOrderStatusChanged)
     async onVendorOrderStatusChanged(event: VendorOrderStatusChangedEvent) {
+        // delivery is what makes a vendor's share due: fix the commission and
+        // queue the transfer to their Stripe account
+        if (event.to === 'DELIVERED') {
+            await this.guard('vendor_order.delivered payout', () => this.payouts.settle(event.vendorOrderId));
+        }
+
         await this.guard('vendor-order.status notification', () =>
             this.notifications.create({
                 userId: event.buyerId,

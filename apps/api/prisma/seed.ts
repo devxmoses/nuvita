@@ -278,9 +278,26 @@ async function seedDemo() {
             }
             for (const g of groups) {
                 const vendor = vendorByKey.get(g.vendorKey)!;
+                // delivered parts are settled as the live code would: 12% on items,
+                // delivery passed through. Older ones were paid out; recent ones are
+                // held because no demo vendor has finished Stripe onboarding.
+                const isDelivered = g.status === 'DELIVERED';
+                const commission = isDelivered ? Math.round(g.subtotal * 0.12) : 0;
+                const paidOut = isDelivered && Date.now() - placedAt.getTime() > 10 * 86400000;
                 const vendorOrder = await db.vendorOrder.create({
-                    data: { orderId: order.id, vendorId: vendor.id, status: g.status, subtotal: g.subtotal, deliveryFee: g.fee, createdAt: placedAt, updatedAt: placedAt },
+                    data: {
+                        orderId: order.id, vendorId: vendor.id, status: g.status, subtotal: g.subtotal, deliveryFee: g.fee,
+                        createdAt: placedAt, updatedAt: placedAt,
+                        ...(isDelivered ? {
+                            commissionRate: 0.12, commissionAmount: commission, payoutAmount: g.subtotal - commission + g.fee,
+                            payoutStatus: paidOut ? 'PAID' as const : 'PENDING' as const,
+                            ...(paidOut ? { paidOutAt: new Date(placedAt.getTime() + 8 * 86400000) } : {}),
+                        } : {}),
+                    },
                 });
+                if (paidOut) {
+                    await db.vendorOrder.update({ where: { id: vendorOrder.id }, data: { stripeTransferId: `seed_tr_${vendorOrder.id}` } });
+                }
                 for (const l of g.lines) {
                     await db.orderItem.create({
                         data: {

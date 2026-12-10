@@ -29,6 +29,7 @@ import { MailModule } from '../mail/mail.module';
     MailModule,
   ],
   providers: [EmailProducer, EmailProcessor],
-  exports: [EmailProducer],
+  // BullModule is re-exported so feature modules (payouts) can @InjectQueue
+  exports: [EmailProducer, BullModule],
 })
 export class QueuesModule {}
