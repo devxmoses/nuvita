@@ -16,11 +16,35 @@ import type { Server, Socket } from 'socket.io';
 // nothing - the notification row is still written either way.
 const userRoom = (userId: string) => `user:${userId}`;
 
+// Which browser origins may open a socket. WEB_ORIGIN is a comma-separated list
+// (https://nuvita.com,https://www.nuvita.com). Read per handshake rather than at
+// import time: the decorator below is evaluated before ConfigModule loads .env.
+//
+// - no Origin header: not a browser (the mobile app, a server, a test) - allowed,
+//   because CORS is a browser rule and the access token is still required
+// - WEB_ORIGIN unset: every origin outside production, none in production, so a
+//   forgotten variable fails closed where it matters
+export function isSocketOriginAllowed(origin: string | undefined): boolean {
+    if (!origin) return true;
+
+    const allowed = (process.env.WEB_ORIGIN ?? '')
+        .split(',')
+        .map((value) => value.trim().replace(/\/$/, ''))
+        .filter(Boolean);
+
+    if (allowed.length === 0) return process.env.NODE_ENV !== 'production';
+    return allowed.includes(origin);
+}
+
 @WebSocketGateway({
     namespace: '/notifications',
     // the REST API is versioned under /api/v1 but websockets are not: the handshake
     // path has to match what the client dials exactly
-    cors: { origin: true, credentials: true },
+    cors: {
+        origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) =>
+            callback(null, isSocketOriginAllowed(origin)),
+        credentials: true,
+    },
 })
 export class NotificationsGateway implements OnGatewayConnection {
     private readonly logger = new Logger(NotificationsGateway.name);
