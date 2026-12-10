@@ -14,7 +14,8 @@ import { CartsModule } from './carts/carts.module';
 import { CategoriesModule } from './categories/categories.module';
 import { ReviewsModule } from './reviews/reviews.module';
 import { PaymentsModule } from './payments/payments.module';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { ClientIpThrottlerGuard } from './common/guards/client-ip-throttler.guard';
 import { AdminModule } from './admin/admin.module';
 import { SpeciesModule } from './species/species.module';
 import { ProductVariantsModule } from './product-variants/product-variants.module';
@@ -68,7 +69,7 @@ import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
   controllers: [AppController],
   providers: [
     { provide: APP_FILTER, useClass: CatchEveryFilter },
-    { provide: APP_GUARD, useClass: ThrottlerGuard},
+    { provide: APP_GUARD, useClass: ClientIpThrottlerGuard },
     { provide:  APP_INTERCEPTOR, useClass: LoggingInterceptor},
   ],
 })
