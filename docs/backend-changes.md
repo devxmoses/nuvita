@@ -431,3 +431,39 @@ npx prisma db seed           # species always; demo data only on an empty catalo
 
 The demo seed refuses to run in production unless `SEED_DEMO=true`. Set it
 deliberately for a showcase environment, and never for the real store.
+
+**Seeding a hosted database:** don't run the seed against it directly. Every
+query is a network round trip, and against Neon the seed overran its own
+10-minute transaction and rolled back. Use the script instead:
+
+```bash
+npm run stack:up
+npm run db:seed:remote -- --yes     # target: DATABASE_URL in apps/api/.env
+```
+
+`apps/api/scripts/seed-remote.sh` works in four steps:
+1. seeds a throwaway local database;
+2. applies pending migrations to the target, retrying while Neon wakes up;
+3. empties the target and copies the data across in **one transaction**
+   (about 30 seconds);
+4. drops the throwaway database.
+
+It refuses to run without `--yes`, because it replaces all data in the target.
+
+## 18. Running against a distant hosted database
+
+Pointing the API at Neon from a slow network showed three problems, all fixed:
+
+- **Too many connections at once.** Opening 20 TLS connections to Neon at the
+  same moment timed out; 8 never did. The pool is now 8 connections with
+  keep-alive (`DATABASE_POOL_SIZE`), and queued queries wait their turn.
+- **Prisma's 2-second wait was too short.** In Prisma 7, reads with relations
+  run as an internal transaction, which waits at most 2 seconds for a free
+  connection. `PrismaService` raises that to 10 seconds (`transactionOptions`).
+- **The product listing pinned a connection.** It ran its page and count
+  queries inside a transaction. They now run in parallel without one. The
+  worst case is a total that's off by one for a moment while a product is being
+  created.
+
+The exception filter now logs the Prisma error code and the driver's reason, so
+a dropped connection can be told apart from a bad query.

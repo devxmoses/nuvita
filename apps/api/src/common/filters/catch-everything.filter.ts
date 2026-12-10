@@ -39,9 +39,13 @@ export class CatchEveryFilter implements ExceptionFilter {
                     message = `Foreign key constraint failed on the field: ${constraintName ??  'unknown field'}`;
                     break;
                 }
-                default:
+                default:{
                     httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-                    message = `Database error: ${exception.message}`;
+                    // the code (and the driver's own reason, when Prisma wraps one)
+                    // is what tells a connection drop from a bad query
+                    const cause = (exception.meta as any)?.driverAdapterError?.cause;
+                    message = `Database error ${exception.code}${cause ? ` (${cause.kind ?? ''} ${cause.originalMessage ?? cause.message ?? ''})` : ''}: ${exception.message}`;
+                }
             }
         }
         else{

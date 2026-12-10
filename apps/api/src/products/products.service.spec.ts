@@ -322,11 +322,12 @@ describe('ProductsService', () => {
       );
     });
 
-    it('runs the page and the count in one transaction', async () => {
+    it('reads the page and the count in parallel, without pinning a transaction', async () => {
       await service.findAll(query());
 
-      expect(prisma.$transaction).toHaveBeenCalledTimes(1);
-      expect(prisma.$transaction.mock.calls[0][0]).toHaveLength(2);
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+      expect(prisma.product.findMany).toHaveBeenCalledTimes(1);
+      expect(prisma.product.count).toHaveBeenCalledTimes(1);
     });
 
     it('returns the rows under data with pagination meta', async () => {

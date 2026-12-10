@@ -11,6 +11,7 @@
     "stack:down": "docker compose down",
     "db:migrate": "npm exec -w @nuvita/api -- prisma migrate deploy",
     "db:seed": "npm exec -w @nuvita/api -- prisma db seed",
+    "db:seed:remote": "bash apps/api/scripts/seed-remote.sh",
     "dev:api": "npm run start:dev -w @nuvita/api",
     "dev:web": "npm run dev -w @nuvita/web",
     "build": "npm run build -w @nuvita/api && npm run build -w @nuvita/web",

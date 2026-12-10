@@ -291,7 +291,12 @@ export class ProductsService {
         const where = await this.buildWhere(query, true);
         if(!where) return paginate([], 0, page, limit);
 
-        const [rows, total] = await this.prisma.$transaction([
+        // Two independent reads in parallel rather than one transaction: a
+        // transaction pins a connection and adds BEGIN/COMMIT round trips, which
+        // a busy page against a distant database cannot afford. The cost is that
+        // a product created between the two reads can make the total briefly off
+        // by one - harmless for a listing.
+        const [rows, total] = await Promise.all([
           this.prisma.product.findMany({
             where,
             // id last, so products with equal sort values keep a stable order

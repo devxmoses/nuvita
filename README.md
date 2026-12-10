@@ -822,6 +822,10 @@ Demo accounts, all with the password **`nuvita-demo`**:
 | `ridgeway@nuvita.test` | Vendor: dashboard, accept and ship orders, products and photos, delivery areas, payouts and statements |
 | `admin@nuvita.test` | Admin: approve the pending vendor and species, commission rates, categories and filters |
 
+To put the demo on a hosted database such as Neon, use `npm run db:seed:remote -- --yes`.
+It seeds locally and copies the data across in one transaction, because the seed is too
+slow to run over the network. It **replaces all data** in the target.
+
 Use `migrate deploy`, not `db push`: two unique indexes exist only in migration SQL and
 `db push` would skip them. The seed runs under `tsx`, not `ts-node`. It is safe to repeat:
 it skips the demo when a catalogue exists, and skips it in production unless
