@@ -39,7 +39,7 @@ export async function api<T>(path: string, { method = 'GET', body, revalidate, a
     const requestHeaders = await headers();
     const token = auth ? (await cookies()).get(ACCESS_COOKIE)?.value : undefined;
 
-    const response = await fetch(`${API_URL}/api/v1${path}`, {
+    const response = await fetchWithRetry(method, `${API_URL}/api/v1${path}`, {
         method,
         headers: {
             ...(body !== undefined ? { 'content-type': 'application/json' } : {}),
@@ -62,6 +62,21 @@ export async function api<T>(path: string, { method = 'GET', body, revalidate, a
 // Catalogue reads: no token, briefly cached and shared between visitors.
 export function publicApi<T>(path: string, revalidate = 30) {
     return api<T>(path, { auth: false, revalidate });
+}
+
+// A read that fails on the way (network blip, a database connection dropped
+// mid-request) is retried once before the page shows an error; writes are never
+// retried, because repeating one could apply it twice.
+async function fetchWithRetry(method: string, url: string, init: RequestInit): Promise<Response> {
+    const retryable = method === 'GET';
+    try {
+        const response = await fetch(url, init);
+        if (!retryable || response.status < 500) return response;
+    } catch (error) {
+        if (!retryable) throw error;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    return fetch(url, init);
 }
 
 function safeJson(text: string) {

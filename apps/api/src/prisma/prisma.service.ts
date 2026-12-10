@@ -1,6 +1,15 @@
 import { Injectable,OnModuleInit, OnModuleDestroy } from '@nestjs/common';
 import { PrismaClient } from '../../generated/prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
+import * as net from 'node:net';
+
+// Hosted Postgres (Neon) resolves to several IPv4 and IPv6 addresses. Node tries
+// them in turn but gives each only 250ms, which a slow or distant network cannot
+// meet, so new connections intermittently fail with ETIMEDOUT and the page errors
+// until a retry. 3s per address removed the failures entirely in testing.
+net.setDefaultAutoSelectFamilyAttemptTimeout(
+    Number(process.env.DATABASE_CONNECT_ATTEMPT_MS ?? 3000),
+);
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
   constructor(){
