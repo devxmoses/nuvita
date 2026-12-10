@@ -1,4 +1,4 @@
-import { Controller, Post, Body, Request, UseGuards, Headers, Req } from '@nestjs/common';
+import { Controller, Post, Get, Body, Request, UseGuards, Headers, Req, Param } from '@nestjs/common';
 import type { RawBodyRequest } from '@nestjs/common';
 import type { Request as ExpressRequest } from 'express';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiExcludeEndpoint } from '@nestjs/swagger';
@@ -23,6 +23,30 @@ export class PaymentsController {
   @Post('create-intent')
   createIntent(@Request() req, @Body() createPaymentIntentDto:CreatePaymentIntentDto){
     return this.paymentsService.createIntent(req.user.id, createPaymentIntentDto.orderId);
+  }
+
+  @ApiOperation({ summary: 'How this server takes payment: stripe, demo or disabled' })
+  @Get('config')
+  config(){
+    return { mode: this.paymentsService.mode() };
+  }
+
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Re-read your order\'s payment from Stripe after the card is confirmed' })
+  @ApiResponse({ status: 201, description: 'The order id and its status after syncing' })
+  @UseGuards(JwtAuthGuard)
+  @Post(':orderId/sync')
+  sync(@Request() req, @Param('orderId') orderId: string){
+    return this.paymentsService.sync(req.user.id, orderId);
+  }
+
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Pay a pending order without a card (demo mode only, never in production)' })
+  @ApiResponse({ status: 403, description: 'Demo payments are disabled' })
+  @UseGuards(JwtAuthGuard)
+  @Post(':orderId/demo-confirm')
+  demoConfirm(@Request() req, @Param('orderId') orderId: string){
+    return this.paymentsService.demoConfirm(req.user.id, orderId);
   }
 
   @ApiExcludeEndpoint()

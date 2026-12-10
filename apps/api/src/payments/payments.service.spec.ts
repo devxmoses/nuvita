@@ -208,3 +208,92 @@ describe('PaymentsService createIntent', () => {
     expect(create).not.toHaveBeenCalled();
   });
 });
+
+describe('PaymentsService modes, sync and demo', () => {
+  let service: PaymentsService;
+  let prisma: any;
+  let tx: any;
+  let env: Record<string, string | undefined>;
+  let retrieve: jest.Mock;
+
+  const ORDER = { id: 'order-1', buyerId: 'user-1', status: 'PENDING', total: 9998 };
+
+  const build = async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        PaymentsService,
+        { provide: PrismaService, useValue: prisma },
+        { provide: ConfigService, useValue: { get: jest.fn((k: string) => env[k]) } },
+      ],
+    }).compile();
+    return module.get(PaymentsService);
+  };
+
+  beforeEach(async () => {
+    tx = {
+      payment: { findUnique: jest.fn().mockResolvedValue({ id: 'pay1', orderId: 'order-1', order: { status: 'PENDING' } }), update: jest.fn() },
+      order: { update: jest.fn() },
+    };
+    prisma = {
+      order: {
+        findUnique: jest.fn().mockResolvedValue(ORDER),
+        findUniqueOrThrow: jest.fn().mockResolvedValue({ id: 'order-1', status: 'PAID' }),
+      },
+      payment: { findMany: jest.fn().mockResolvedValue([{ stripePaymentIntentId: 'pi_1' }]), upsert: jest.fn(), updateMany: jest.fn() },
+      $transaction: jest.fn((cb: any) => cb(tx)),
+    };
+    env = { STRIPE_SECRET_KEY: 'sk_test_x' };
+    service = await build();
+    retrieve = jest.fn();
+    (service as any).stripe = { paymentIntents: { retrieve } };
+  });
+
+  it('reports stripe when a key is set, disabled when not', async () => {
+    expect(service.mode()).toBe('stripe');
+    env = {};
+    expect((await build()).mode()).toBe('disabled');
+  });
+
+  it('never enables demo mode in production', async () => {
+    env = { PAYMENTS_MODE: 'demo', NODE_ENV: 'production' };
+    expect((await build()).mode()).toBe('disabled');
+    env = { PAYMENTS_MODE: 'demo', NODE_ENV: 'development' };
+    expect((await build()).mode()).toBe('demo');
+  });
+
+  it('sync marks the order paid only when Stripe says the intent succeeded', async () => {
+    retrieve.mockResolvedValue({ id: 'pi_1', status: 'succeeded' });
+
+    await expect(service.sync('user-1', 'order-1')).resolves.toEqual({ id: 'order-1', status: 'PAID' });
+    expect(tx.order.update).toHaveBeenCalledWith({ where: { id: 'order-1' }, data: { status: 'PAID' } });
+  });
+
+  it('sync leaves the order alone while the intent is still processing', async () => {
+    retrieve.mockResolvedValue({ id: 'pi_1', status: 'processing' });
+
+    await service.sync('user-1', 'order-1');
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+  });
+
+  it("sync refuses somebody else's order", async () => {
+    await expect(service.sync('stranger', 'order-1')).rejects.toThrow(ForbiddenException);
+    expect(retrieve).not.toHaveBeenCalled();
+  });
+
+  it('demo confirm is refused unless demo mode is on', async () => {
+    await expect(service.demoConfirm('user-1', 'order-1')).rejects.toThrow(ForbiddenException);
+    expect(prisma.payment.upsert).not.toHaveBeenCalled();
+  });
+
+  it('demo confirm records a recognisable payment and pays the order', async () => {
+    env = { PAYMENTS_MODE: 'demo' };
+    service = await build();
+
+    await service.demoConfirm('user-1', 'order-1');
+
+    expect(prisma.payment.upsert).toHaveBeenCalledWith(expect.objectContaining({
+      where: { stripePaymentIntentId: 'demo_order-1' },
+    }));
+    expect(tx.order.update).toHaveBeenCalledWith({ where: { id: 'order-1' }, data: { status: 'PAID' } });
+  });
+});
