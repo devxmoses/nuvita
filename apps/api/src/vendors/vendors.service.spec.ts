@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { NotFoundException } from '@nestjs/common';
 import { VendorsService } from './vendors.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { StorageService } from '../uploads/storage.service';
 import { FindVendorsQueryDto } from './dto/find-vendors-query.dto';
 import { cacheServiceMock, eventEmitterMock, infraProviders } from '../common/testing/infra-test-providers';
 
@@ -10,6 +11,7 @@ describe('VendorsService', () => {
   let prisma: any;
   let cache: ReturnType<typeof cacheServiceMock>;
   let events: ReturnType<typeof eventEmitterMock>;
+  let storage: Record<string, jest.Mock>;
   let tx: { vendor: Record<string, jest.Mock>; user: Record<string, jest.Mock> };
 
   const VENDOR = { id: 'v1', name: 'Green Valley Nutrition', slug: 'green-valley-nutrition', ownerId: 'u1' };
@@ -40,6 +42,15 @@ describe('VendorsService', () => {
       providers: [
         VendorsService,
         { provide: PrismaService, useValue: prisma },
+        {
+          provide: StorageService,
+          useValue: (storage = {
+            presignUpload: jest.fn().mockResolvedValue({ uploadUrl: 'https://u', key: 'vendors/v1/new.webp' }),
+            statObject: jest.fn().mockResolvedValue({ bytes: 10 }),
+            delete: jest.fn().mockResolvedValue(undefined),
+            displayUrl: jest.fn(async (key: string) => `https://img/${key}`),
+          }),
+        },
         ...infraProviders((cache = cacheServiceMock()), (events = eventEmitterMock())),
       ],
     }).compile();
@@ -112,7 +123,7 @@ describe('VendorsService', () => {
 
       const result = await service.findAll(query());
 
-      expect(result.data).toEqual([VENDOR]);
+      expect(result.data).toEqual([{ ...VENDOR, logoUrl: null }]);
       expect(result.meta).toEqual({ total: 3, page: 1, limit: 20, pageCount: 1 });
     });
 
@@ -280,6 +291,38 @@ describe('VendorsService', () => {
 
       expect(cache.invalidate).toHaveBeenCalledWith('vendors');
       expect(cache.invalidate).toHaveBeenCalledWith('products');
+    });
+  });
+
+  describe('logo', () => {
+    it('presigns under the vendor\'s own prefix', async () => {
+      await service.presignLogo('v1', 'image/webp', 1234);
+      expect(storage.presignUpload).toHaveBeenCalledWith('vendors/v1', 'image/webp', 1234);
+    });
+
+    it('refuses a key issued for another vendor', async () => {
+      await expect(service.setLogo('v1', 'vendors/v2/x.webp')).rejects.toThrow(/not issued for this vendor/);
+      expect(prisma.vendor.update).not.toHaveBeenCalled();
+    });
+
+    it('records the new logo only once the object exists, and deletes the old one', async () => {
+      prisma.vendor.findUnique.mockResolvedValue({ ...VENDOR, logoKey: 'vendors/v1/old.webp' });
+      prisma.vendor.update.mockResolvedValue({ ...VENDOR, logoKey: 'vendors/v1/new.webp' });
+
+      const result = await service.setLogo('v1', 'vendors/v1/new.webp');
+
+      expect(storage.statObject).toHaveBeenCalledWith('vendors/v1/new.webp');
+      expect(storage.delete).toHaveBeenCalledWith('vendors/v1/old.webp');
+      expect(result.logoUrl).toBe('https://img/vendors/v1/new.webp');
+    });
+
+    it('keeps payout fields out of the public read', async () => {
+      prisma.vendor.findUnique.mockResolvedValue({ ...VENDOR, logoKey: null, stripeAccountId: 'acct_1', commissionRate: 0.1 });
+
+      const vendor = await service.findPublic('v1');
+
+      expect(vendor).not.toHaveProperty('stripeAccountId');
+      expect(vendor).not.toHaveProperty('commissionRate');
     });
   });
 });

@@ -1,4 +1,4 @@
-import {Request, Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Query} from '@nestjs/common';
+import {Request, Controller, Get, Post, Put, Body, Patch, Param, Delete, UseGuards, Query} from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiParam } from '@nestjs/swagger';
 import { VendorsService } from './vendors.service';
 import { CreateVendorDto } from './dto/create-vendor.dto';
@@ -6,6 +6,8 @@ import { UpdateVendorDto } from './dto/update-vendor.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { VendorOwnerOrAdminGuard } from './guards/vendor-owner-or-admin.guard';
 import { FindVendorsQueryDto } from './dto/find-vendors-query.dto';
+import { PresignImageDto } from '../uploads/dto/presign-image.dto';
+import { SetLogoDto } from './dto/set-logo.dto';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { Role } from '../auth/enums/role.enum';
@@ -88,13 +90,37 @@ export class VendorsController {
     return this.vendorsService.stats(id);
   }
 
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Logo upload step 1: a presigned PUT URL (owner or admin)' })
+  @UseGuards(JwtAuthGuard, VendorOwnerOrAdminGuard)
+  @Post(':id/logo/presign')
+  presignLogo(@Param('id') id: string, @Body() dto: PresignImageDto) {
+    return this.vendorsService.presignLogo(id, dto.mimeType, dto.bytes);
+  }
+
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Logo upload step 2: record the uploaded key, replacing the old logo (owner or admin)' })
+  @UseGuards(JwtAuthGuard, VendorOwnerOrAdminGuard)
+  @Put(':id/logo')
+  setLogo(@Param('id') id: string, @Body() dto: SetLogoDto) {
+    return this.vendorsService.setLogo(id, dto.key);
+  }
+
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Remove the logo (owner or admin)' })
+  @UseGuards(JwtAuthGuard, VendorOwnerOrAdminGuard)
+  @Delete(':id/logo')
+  removeLogo(@Param('id') id: string) {
+    return this.vendorsService.removeLogo(id);
+  }
+
   @ApiOperation({ summary: 'Get a single vendor by ID' })
   @ApiParam({ name: 'id' })
   @ApiResponse({ status: 200, description: 'The vendor' })
   @ApiResponse({ status: 404, description: 'Vendor not found' })
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.vendorsService.findOne(id);
+    return this.vendorsService.findPublic(id);
   }
 
   @ApiBearerAuth()

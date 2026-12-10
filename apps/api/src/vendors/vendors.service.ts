@@ -1,4 +1,5 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { StorageService } from '../uploads/storage.service';
 import { CreateVendorDto } from './dto/create-vendor.dto';
 import { UpdateVendorDto } from './dto/update-vendor.dto';
 import { PrismaService } from '../prisma/prisma.service';
@@ -17,7 +18,13 @@ export class VendorsService {
     private readonly prisma:PrismaService,
     private readonly events:EventEmitter2,
     private readonly cache:CacheService,
+    private readonly storage:StorageService,
   ){}
+
+  // logoKey is a bucket key; readers get a URL resolved at read time
+  private async withLogo<T extends {logoKey:string|null}>(vendor:T){
+    return {...vendor, logoUrl: vendor.logoKey ? await this.storage.displayUrl(vendor.logoKey) : null};
+  }
   async create(ownerId:string,createVendorDto: CreateVendorDto) {
 
     const slug = slugify(createVendorDto.slug ?? createVendorDto.name);
@@ -64,7 +71,7 @@ export class VendorsService {
           // the same `where`, or the total would count vendors the page omits
           this.prisma.vendor.count({where}),
         ]);
-        return paginate (data, total, page,limit);
+        return paginate (await Promise.all(data.map((vendor)=>this.withLogo(vendor))), total, page,limit);
       },
     );
   }
@@ -119,6 +126,12 @@ export class VendorsService {
 
   }
 
+  // GET /vendors/:id is public: payout plumbing stays out of it
+  async findPublic(id:string){
+    const {stripeAccountId:_stripe, commissionRate:_rate, ...vendor} = await this.findOne(id);
+    return this.withLogo(vendor);
+  }
+
   // The public storefront: an approved vendor plus the numbers its header shows.
   // An unapproved vendor is a 404 here, exactly as if it did not exist.
   async findStorefront(slug:string){
@@ -136,9 +149,9 @@ export class VendorsService {
       this.prisma.product.aggregate({where:{vendorId:vendor.id}, _sum:{soldCount:true}}),
     ]);
 
-    const {ownerId:_owner, ...publicVendor} = vendor;
+    const {ownerId:_owner, stripeAccountId:_stripe, commissionRate:_rate, ...publicVendor} = vendor;
     return {
-      ...publicVendor,
+      ...(await this.withLogo(publicVendor)),
       stats:{
         productCount,
         ratingAvg: rating._avg.rating ?? 0,
@@ -149,12 +162,43 @@ export class VendorsService {
   }
 
   // The vendor portal's switcher: every storefront the user owns, approved or not
-  findMine(ownerId:string){
-    return this.prisma.vendor.findMany({
+  async findMine(ownerId:string){
+    const vendors = await this.prisma.vendor.findMany({
       where:{ownerId},
       orderBy:{createdAt:'asc'},
       include:{_count:{select:{products:true, vendorOrders:true}}},
     });
+    return Promise.all(vendors.map((vendor)=>this.withLogo(vendor)));
+  }
+
+  // Logo upload, step 1: a presigned PUT under this vendor's own prefix
+  async presignLogo(vendorId:string, mimeType:string, bytes:number){
+    await this.findOne(vendorId);
+    return this.storage.presignUpload(`vendors/${vendorId}`, mimeType, bytes);
+  }
+
+  // Step 2: after the browser uploaded, record the key - once the object is
+  // confirmed to exist - and remove the logo it replaces.
+  async setLogo(vendorId:string, key:string){
+    const vendor = await this.findOne(vendorId);
+    // only a key issued for this vendor, or one vendor could claim another's upload
+    if(!key.startsWith(`vendors/${vendorId}/`)){
+      throw new BadRequestException('That key was not issued for this vendor');
+    }
+    await this.storage.statObject(key);
+
+    const updated = await this.prisma.vendor.update({where:{id:vendorId}, data:{logoKey:key}});
+    if(vendor.logoKey && vendor.logoKey !== key) await this.storage.delete(vendor.logoKey);
+    await this.cache.invalidate(CacheNamespace.Vendors);
+    return this.withLogo(updated);
+  }
+
+  async removeLogo(vendorId:string){
+    const vendor = await this.findOne(vendorId);
+    const updated = await this.prisma.vendor.update({where:{id:vendorId}, data:{logoKey:null}});
+    if(vendor.logoKey) await this.storage.delete(vendor.logoKey);
+    await this.cache.invalidate(CacheNamespace.Vendors);
+    return this.withLogo(updated);
   }
 
   // Admin directory: every vendor regardless of approval, with its owner
