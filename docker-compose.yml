@@ -1,0 +1,71 @@
+# Local development stack: everything the API needs, on the default ports.
+#
+#   docker compose up -d --wait        start (Postgres 5432, Redis 6379, S3 on 9000)
+#   docker compose down                stop, keep data
+#   docker compose down -v             stop and wipe data
+#
+# The e2e suite has its own throwaway stack (apps/api/docker-compose.test.yml) on
+# different ports, so the two never touch each other's data.
+#
+# These credentials are for a laptop only. Production uses managed services
+# (Neon, Upstash, R2/S3) configured through environment variables.
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: nuvita-dev-db
+    environment:
+      POSTGRES_USER: nuvita
+      POSTGRES_PASSWORD: nuvita
+      POSTGRES_DB: nuvita
+    ports:
+      - '5432:5432'
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U nuvita -d nuvita']
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    container_name: nuvita-dev-redis
+    ports:
+      - '6379:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  # S3-compatible object storage for product images and vendor logos (SeaweedFS).
+  # MinIO no longer publishes community images, so the dev stack uses SeaweedFS;
+  # the API speaks plain S3 and does not care which server answers.
+  storage:
+    image: chrislusf/seaweedfs:4.57
+    container_name: nuvita-dev-storage
+    command: server -dir=/data -s3 -s3.port=9000 -s3.config=/etc/seaweedfs/s3.json
+    ports:
+      - '9000:9000'
+    volumes:
+      - storage-data:/data
+      - ./dev/seaweedfs-s3.json:/etc/seaweedfs/s3.json:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q -O- http://localhost:9333/cluster/status > /dev/null']
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  # One-shot: creates the bucket. Anonymous read access comes from s3.json, so the
+  # API can hand out plain URLs (S3_PUBLIC_BASE_URL) instead of signing each read.
+  storage-setup:
+    image: chrislusf/seaweedfs:4.57
+    depends_on:
+      storage:
+        condition: service_healthy
+    entrypoint: ['/bin/sh', '-c', "echo 's3.bucket.create -name nuvita-media' | weed shell -master=storage:9333"]
+    restart: 'no'
+
+volumes:
+  db-data:
+  storage-data:

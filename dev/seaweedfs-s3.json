@@ -1,0 +1,13 @@
+{
+  "identities": [
+    {
+      "name": "nuvita",
+      "credentials": [{ "accessKey": "nuvita", "secretKey": "nuvita-dev-secret" }],
+      "actions": ["Admin", "Read", "List", "Tagging", "Write"]
+    },
+    {
+      "name": "anonymous",
+      "actions": ["Read:nuvita-media"]
+    }
+  ]
+}
