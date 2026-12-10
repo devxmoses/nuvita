@@ -119,8 +119,13 @@ export class PayoutsService {
     }
 
     // ---------------------------------------------------------- Connect onboarding
+    //
+    // Connected accounts are Stripe Accounts v2 (/v2/core/accounts): Stripe no
+    // longer accepts v1 account creation for new Connect integrations. Each vendor
+    // is a "recipient" - it receives transfers from the platform's balance, which
+    // is exactly the separate-charges-and-transfers model checkout uses.
 
-    // Creates the vendor's Express account on first use and returns a one-time
+    // Creates the vendor's account on first use and returns a one-time
     // Stripe-hosted onboarding link. Stripe collects identity and bank details;
     // none of it passes through this API.
     async onboardingLink(vendorId: string, ownerEmail: string) {
@@ -130,12 +135,15 @@ export class PayoutsService {
 
         let accountId = vendor.stripeAccountId;
         if (!accountId) {
-            const account = await stripe.accounts.create(
+            const account = await stripe.v2.core.accounts.create(
                 {
-                    type: 'express',
-                    email: ownerEmail,
-                    business_profile: { name: vendor.name },
-                    capabilities: { transfers: { requested: true } },
+                    display_name: vendor.name,
+                    contact_email: ownerEmail,
+                    identity: { country: 'US' },
+                    dashboard: 'express',
+                    // the platform carries fees and losses: vendors only receive transfers
+                    defaults: { responsibilities: { fees_collector: 'application', losses_collector: 'application' } },
+                    configuration: { recipient: { capabilities: { stripe_balance: { stripe_transfers: { requested: true } } } } },
                     metadata: { vendorId },
                 },
                 { idempotencyKey: `connect-account-${vendorId}` },
@@ -145,11 +153,16 @@ export class PayoutsService {
         }
 
         const web = (this.config.get<string>('WEB_ORIGIN') ?? 'http://localhost:3001').split(',')[0].trim().replace(/\/$/, '');
-        const link = await stripe.accountLinks.create({
+        const link = await stripe.v2.core.accountLinks.create({
             account: accountId,
-            type: 'account_onboarding',
-            refresh_url: `${web}/vendor/payouts?onboarding=refresh`,
-            return_url: `${web}/vendor/payouts?onboarding=done`,
+            use_case: {
+                type: 'account_onboarding',
+                account_onboarding: {
+                    configurations: ['recipient'],
+                    refresh_url: `${web}/vendor/payouts?onboarding=refresh`,
+                    return_url: `${web}/vendor/payouts?onboarding=done`,
+                },
+            },
         });
         return { url: link.url };
     }
@@ -163,8 +176,9 @@ export class PayoutsService {
         let payoutsEnabled = vendor.payoutsEnabled;
         if (vendor.stripeAccountId && this.stripe) {
             try {
-                const account = await this.stripe.accounts.retrieve(vendor.stripeAccountId);
-                payoutsEnabled = await this.applyAccountState(account);
+                const account = await this.stripe.v2.core.accounts.retrieve(vendor.stripeAccountId, { include: ['configuration.recipient'] });
+                const status = account.configuration?.recipient?.capabilities?.stripe_balance?.stripe_transfers?.status;
+                payoutsEnabled = await this.applyTransferState(vendor.stripeAccountId, status === 'active');
             } catch (error) {
                 this.logger.warn(`could not refresh Connect account for ${vendorId}: ${(error as Error).message}`);
             }
@@ -178,11 +192,10 @@ export class PayoutsService {
         };
     }
 
-    // Shared by account() and the account.updated webhook. When an account
-    // becomes able to receive transfers, everything held for it is released.
-    async applyAccountState(account: Pick<Stripe.Account, 'id' | 'charges_enabled' | 'payouts_enabled' | 'capabilities'>) {
-        const enabled = account.capabilities?.transfers === 'active' || Boolean(account.payouts_enabled);
-        const vendor = await this.prisma.vendor.findUnique({ where: { stripeAccountId: account.id } });
+    // Shared by account() and the webhook. When an account becomes able to
+    // receive transfers, everything held for it is released.
+    async applyTransferState(stripeAccountId: string, enabled: boolean) {
+        const vendor = await this.prisma.vendor.findUnique({ where: { stripeAccountId } });
         if (!vendor) return enabled;
 
         if (vendor.payoutsEnabled !== enabled) {
@@ -190,6 +203,11 @@ export class PayoutsService {
             if (enabled) await this.releaseFor(vendor.id);
         }
         return enabled;
+    }
+
+    // v1 account.updated events (still delivered for connected accounts)
+    applyAccountState(account: { id: string; payouts_enabled?: boolean; capabilities?: { transfers?: string } | null }) {
+        return this.applyTransferState(account.id, account.capabilities?.transfers === 'active' || Boolean(account.payouts_enabled));
     }
 
     // ---------------------------------------------------------- statements
