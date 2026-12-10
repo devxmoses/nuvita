@@ -7,10 +7,13 @@
   ],
   "scripts": {
     "dev:api": "npm run start:dev -w @nuvita/api",
+    "dev:web": "npm run dev -w @nuvita/web",
     "build:api": "npm run build -w @nuvita/api",
+    "build:web": "npm run build -w @nuvita/web",
     "test:api": "npm test -w @nuvita/api",
     "test:api:e2e": "npm run test:e2e -w @nuvita/api",
-    "lint:api": "npm run lint -w @nuvita/api"
+    "lint:api": "npm run lint -w @nuvita/api",
+    "lint:web": "npm run lint -w @nuvita/web"
   },
   "engines": {
     "node": ">=22"
