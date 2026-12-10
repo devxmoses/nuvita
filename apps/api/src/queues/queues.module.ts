@@ -1,7 +1,7 @@
 import { Global, Module } from '@nestjs/common';
 import { BullModule } from '@nestjs/bullmq';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { QUEUE_EMAIL, QUEUE_PAYOUTS } from './queue-names';
+import { QUEUE_EMAIL, QUEUE_MAINTENANCE, QUEUE_PAYOUTS } from './queue-names';
 import { EmailProducer } from './email.producer';
 import { EmailProcessor } from './email.processor';
 import { MailModule } from '../mail/mail.module';
@@ -25,7 +25,7 @@ import { MailModule } from '../mail/mail.module';
         },
       }),
     }),
-    BullModule.registerQueue({ name: QUEUE_EMAIL }, { name: QUEUE_PAYOUTS }),
+    BullModule.registerQueue({ name: QUEUE_EMAIL }, { name: QUEUE_PAYOUTS }, { name: QUEUE_MAINTENANCE }),
     MailModule,
   ],
   providers: [EmailProducer, EmailProcessor],

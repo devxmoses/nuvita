@@ -1,5 +1,6 @@
 export const QUEUE_EMAIL = 'email';
 export const QUEUE_PAYOUTS = 'payouts';
+export const QUEUE_MAINTENANCE = 'maintenance';
 
 export const EmailJob = {
     OrderConfirmation: 'order-confirmation',

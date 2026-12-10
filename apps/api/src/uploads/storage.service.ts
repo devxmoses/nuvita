@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { HeadObjectCommand, PutObjectCommand, DeleteObjectCommand, GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { HeadObjectCommand, PutObjectCommand, DeleteObjectCommand, GetObjectCommand, ListObjectsV2Command, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { randomUUID } from 'node:crypto';
 
@@ -143,6 +143,26 @@ export class StorageService implements OnModuleInit {
             // problem, not a reason to fail the caller's delete
             this.logger.warn(`failed to delete ${key}: ${(error as Error).message}`);
         }
+    }
+
+    isConfigured(): boolean {
+        return Boolean(this.client && this.bucket);
+    }
+
+    // Every object under a prefix, following continuation tokens. Used by the
+    // cleanup job only, never on a request path.
+    async listObjects(prefix: string): Promise<{ key: string; lastModified: Date }[]> {
+        const { client, bucket } = this.assertConfigured();
+        const objects: { key: string; lastModified: Date }[] = [];
+        let token: string | undefined;
+        do {
+            const page = await client.send(new ListObjectsV2Command({ Bucket: bucket, Prefix: prefix, ContinuationToken: token }));
+            for (const item of page.Contents ?? []) {
+                if (item.Key) objects.push({ key: item.Key, lastModified: item.LastModified ?? new Date(0) });
+            }
+            token = page.IsTruncated ? page.NextContinuationToken : undefined;
+        } while (token);
+        return objects;
     }
 
     // An image row may hold an absolute URL instead of a bucket key: catalogue
