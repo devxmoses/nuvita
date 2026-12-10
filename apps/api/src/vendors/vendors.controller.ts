@@ -45,6 +45,40 @@ export class VendorsController {
 
 
 
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Storefronts you own, approved or not' })
+  @UseGuards(JwtAuthGuard)
+  @Get('mine')
+  findMine(@Request() req) {
+    return this.vendorsService.findMine(req.user.id);
+  }
+
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Every vendor with its owner and counts (admin only)' })
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.Admin)
+  @Get('all')
+  findAllForAdmin() {
+    return this.vendorsService.findAllForAdmin();
+  }
+
+  @ApiOperation({ summary: 'A public storefront by slug, with its stats and delivery areas' })
+  @ApiParam({ name: 'slug' })
+  @ApiResponse({ status: 404, description: 'No approved vendor with that slug' })
+  @Get('by-slug/:slug')
+  findStorefront(@Param('slug') slug: string) {
+    return this.vendorsService.findStorefront(slug);
+  }
+
+  @ApiBearerAuth()
+  @ApiOperation({ summary: "The vendor's whole catalogue, inactive products included (owner or admin)" })
+  @ApiParam({ name: 'id' })
+  @UseGuards(JwtAuthGuard, VendorOwnerOrAdminGuard)
+  @Get(':id/products')
+  findProductsForOwner(@Param('id') id: string) {
+    return this.vendorsService.findProductsForOwner(id);
+  }
+
   @ApiOperation({ summary: 'Get a single vendor by ID' })
   @ApiParam({ name: 'id' })
   @ApiResponse({ status: 200, description: 'The vendor' })

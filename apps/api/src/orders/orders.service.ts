@@ -78,6 +78,12 @@ export class OrdersService {
         }
       }
 
+      // the bestseller sort and the "sold" figures read this; it moves with stock,
+      // inside the same transaction, so a rolled-back checkout never counts
+      for(const [productId, quantity] of OrdersService.quantityByProduct(itemsData)){
+        await tx.product.update({where:{id:productId}, data:{soldCount:{increment:quantity}}});
+      }
+
       // one group per vendor: each fulfils its own part on its own timeline
       const byVendor = new Map<string, typeof itemsData>();
       for(const item of itemsData){
@@ -211,6 +217,15 @@ export class OrdersService {
     return vendorOrder;
   }
 
+  // one write per product even when it appears on several lines (two variants)
+  private static quantityByProduct(items:{productId:string; quantity:number}[]){
+    const totals = new Map<string, number>();
+    for(const item of items){
+      totals.set(item.productId, (totals.get(item.productId) ?? 0) + item.quantity);
+    }
+    return totals;
+  }
+
   private static readonly VENDOR_ORDER_NEXT:Record<VendorOrderStatus, VendorOrderStatus[]> = {
     PENDING:['ACCEPTED','CANCELLED'],
     ACCEPTED:['SHIPPED','CANCELLED'],
@@ -322,6 +337,10 @@ export class OrdersService {
             data:{stock:{increment:item.quantity}},
           })
         }
+      }
+
+      for(const [productId, quantity] of OrdersService.quantityByProduct(order.items)){
+        await tx.product.update({where:{id:productId}, data:{soldCount:{decrement:quantity}}});
       }
 
       await tx.vendorOrder.updateMany({

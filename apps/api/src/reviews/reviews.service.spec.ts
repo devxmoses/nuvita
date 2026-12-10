@@ -2,11 +2,14 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { ReviewsService } from './reviews.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { cacheServiceMock, infraProviders } from '../common/testing/infra-test-providers';
+import { publicAuthorName } from './reviews.service';
 
 describe('ReviewsService', () => {
   let service: ReviewsService;
+  let cache: ReturnType<typeof cacheServiceMock>;
   let prisma: {
-    product: { findUnique: jest.Mock };
+    product: { findUnique: jest.Mock; update: jest.Mock };
     orderItem: { findFirst: jest.Mock };
     review: {
       create: jest.Mock;
@@ -14,6 +17,7 @@ describe('ReviewsService', () => {
       findUnique: jest.Mock;
       update: jest.Mock;
       delete: jest.Mock;
+      aggregate: jest.Mock;
     };
   };
 
@@ -22,19 +26,27 @@ describe('ReviewsService', () => {
 
   beforeEach(async () => {
     prisma = {
-      product: { findUnique: jest.fn().mockResolvedValue({ id: 'p1', name: 'Cold Pressed Ginger Shot' }) },
+      product: {
+        findUnique: jest.fn().mockResolvedValue({ id: 'p1', name: 'Cold Pressed Ginger Shot' }),
+        update: jest.fn().mockResolvedValue({ id: 'p1' }),
+      },
       orderItem: { findFirst: jest.fn().mockResolvedValue({ id: 'oi1' }) },
       review: {
-        create: jest.fn().mockResolvedValue({ id: 'r1' }),
+        create: jest.fn().mockResolvedValue({ id: 'r1', productId: 'p1' }),
         findMany: jest.fn().mockResolvedValue([]),
         findUnique: jest.fn(),
-        update: jest.fn().mockResolvedValue({ id: 'r1' }),
-        delete: jest.fn().mockResolvedValue({ id: 'r1' }),
+        update: jest.fn().mockResolvedValue({ id: 'r1', productId: 'p1' }),
+        delete: jest.fn().mockResolvedValue({ id: 'r1', productId: 'p1' }),
+        aggregate: jest.fn().mockResolvedValue({ _avg: { rating: 4.333 }, _count: { _all: 3 } }),
       },
     };
 
     const module: TestingModule = await Test.createTestingModule({
-      providers: [ReviewsService, { provide: PrismaService, useValue: prisma }],
+      providers: [
+        ReviewsService,
+        { provide: PrismaService, useValue: prisma },
+        ...infraProviders((cache = cacheServiceMock())),
+      ],
     }).compile();
 
     service = module.get<ReviewsService>(ReviewsService);
@@ -83,7 +95,7 @@ describe('ReviewsService', () => {
           authorId: 'u1',
         },
       });
-      expect(result).toEqual({ id: 'r1' });
+      expect(result).toEqual({ id: 'r1', productId: 'p1' });
     });
 
     // The DTO is spread into `data`, so authorId must be applied after it. If that
@@ -101,19 +113,19 @@ describe('ReviewsService', () => {
     it('filters by product when a productId is given', async () => {
       await service.findAll('p1');
 
-      expect(prisma.review.findMany).toHaveBeenCalledWith({
+      expect(prisma.review.findMany).toHaveBeenCalledWith(expect.objectContaining({
         where: { productId: 'p1' },
         orderBy: { createdAt: 'desc' },
-      });
+      }));
     });
 
     it('returns every review when no productId is given', async () => {
       await service.findAll();
 
-      expect(prisma.review.findMany).toHaveBeenCalledWith({
+      expect(prisma.review.findMany).toHaveBeenCalledWith(expect.objectContaining({
         where: undefined,
         orderBy: { createdAt: 'desc' },
-      });
+      }));
     });
   });
 
@@ -165,6 +177,56 @@ describe('ReviewsService', () => {
       await service.remove('r1');
 
       expect(prisma.review.delete).toHaveBeenCalledWith({ where: { id: 'r1' } });
+    });
+  });
+
+  describe('rating aggregates', () => {
+    it('rebuilds the product rating from the rows after a create', async () => {
+      await service.create('u1', aDto());
+
+      expect(prisma.review.aggregate).toHaveBeenCalledWith(expect.objectContaining({ where: { productId: 'p1' } }));
+      expect(prisma.product.update).toHaveBeenCalledWith({
+        where: { id: 'p1' },
+        data: { ratingAvg: 4.33, ratingCount: 3 },
+      });
+      expect(cache.invalidate).toHaveBeenCalledWith('products');
+    });
+
+    it('rebuilds it after an edit and after a delete', async () => {
+      prisma.review.findUnique.mockResolvedValue({ id: 'r1' });
+
+      await service.update('r1', { rating: 2 } as any);
+      await service.remove('r1');
+
+      expect(prisma.product.update).toHaveBeenCalledTimes(2);
+    });
+
+    it('resets to zero when the last review is deleted', async () => {
+      prisma.review.findUnique.mockResolvedValue({ id: 'r1' });
+      prisma.review.aggregate.mockResolvedValue({ _avg: { rating: null }, _count: { _all: 0 } });
+
+      await service.remove('r1');
+
+      expect(prisma.product.update).toHaveBeenCalledWith({
+        where: { id: 'p1' },
+        data: { ratingAvg: 0, ratingCount: 0 },
+      });
+    });
+  });
+
+  describe('public author name', () => {
+    it('shows a first name and an initial, never the full name', () => {
+      expect(publicAuthorName('Jordan Ellison')).toBe('Jordan E.');
+      expect(publicAuthorName('  Mary Ann  van der Berg ')).toBe('Mary B.');
+      expect(publicAuthorName('Cher')).toBe('Cher');
+    });
+
+    it('lists reviews with the public name and without the author relation', async () => {
+      prisma.review.findMany.mockResolvedValue([{ id: 'r1', rating: 5, author: { name: 'Jordan Ellison' } }]);
+
+      const [review] = await service.findAll('p1');
+
+      expect(review).toEqual({ id: 'r1', rating: 5, authorName: 'Jordan E.' });
     });
   });
 });

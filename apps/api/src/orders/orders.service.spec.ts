@@ -432,7 +432,12 @@ describe('OrdersService', () => {
 
       await service.cancel('order1');
 
-      expect(tx.product.update).toHaveBeenCalledTimes(2);
+      // two restocks, then the two soldCount corrections
+      expect(tx.product.update).toHaveBeenCalledTimes(4);
+      expect(tx.product.update).toHaveBeenCalledWith({
+        where: { id: 'p2' },
+        data: { soldCount: { decrement: 5 } },
+      });
       expect(tx.product.update).toHaveBeenCalledWith({
         where: { id: 'p1' },
         data: { stock: { increment: 2 } },
@@ -600,6 +605,19 @@ describe('OrdersService', () => {
         'order.cancelled',
         expect.objectContaining({ vendorOwnerIds: ['owner1'] }),
       );
+    });
+  });
+
+  describe('sold counts', () => {
+    it('adds the ordered quantity to soldCount inside the checkout transaction', async () => {
+      tx.cart.findUnique.mockResolvedValue(aCart({ quantity: 3, product: aProduct() }));
+
+      await service.create('buyer1', { shippingAddressId: 'addr1' });
+
+      expect(tx.product.update).toHaveBeenCalledWith({
+        where: { id: aProduct().id },
+        data: { soldCount: { increment: 3 } },
+      });
     });
   });
 });

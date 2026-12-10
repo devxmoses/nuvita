@@ -31,6 +31,14 @@ export class ReviewsController {
     return this.reviewsService.findAll(productId);
   }
 
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Products from your delivered orders that you have not reviewed yet' })
+  @UseGuards(JwtAuthGuard)
+  @Get('pending')
+  pending(@Request() req) {
+    return this.reviewsService.pendingForAuthor(req.user.id);
+  }
+
   @ApiOperation({ summary: 'Get a single review by ID' })
   @ApiParam({ name: 'id' })
   @ApiResponse({ status: 200, description: 'The review' })
