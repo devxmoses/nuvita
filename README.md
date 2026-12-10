@@ -5,17 +5,17 @@
 ### A multi-vendor marketplace for food, beverages, wellness products and equipment — for people, pets and livestock
 
 ![NestJS](https://img.shields.io/badge/NestJS-11-E0234E?style=flat-square&logo=nestjs&logoColor=white)
-![Next.js](https://img.shields.io/badge/Next.js-15-000000?style=flat-square&logo=next.js&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=next.js&logoColor=white)
 ![Prisma](https://img.shields.io/badge/Prisma-7-2D3748?style=flat-square&logo=prisma&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat-square&logo=postgresql&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Stripe](https://img.shields.io/badge/Stripe-Payments-635BFF?style=flat-square&logo=stripe&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-Cache%20%2B%20BullMQ-DC382D?style=flat-square&logo=redis&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-499%20unit%20%2B%2096%20e2e-success?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-584%20unit%20%2B%20107%20e2e-success?style=flat-square)
 
-`JWT rotation` · `RBAC` · `Persisted cart` · `Per-vendor fulfilment` · `Delivery zones` · `Stripe webhooks` · `Domain events` · `Redis cache` · `BullMQ email` · `Realtime notifications` · `Presigned uploads` · `Swagger`
+`JWT rotation` · `RBAC` · `Persisted cart` · `Per-vendor fulfilment` · `Delivery zones` · `Stripe webhooks` · `Domain events` · `Redis cache` · `BullMQ email` · `Realtime notifications` · `Presigned uploads` · `Stripe Connect payouts` · `Next.js 16 BFF` · `Swagger`
 
-**Work in progress.** Everything below is marked ✅ built or 🚧 planned.
+API and web client are built (✅); what is still ahead is marked 🚧.
 
 </div>
 
@@ -46,7 +46,13 @@ versioned **Redis cache**, emails go out through a retrying **BullMQ** queue, us
 **in-app and realtime notifications** over Socket.IO, and vendors upload product images
 **straight to an S3-compatible bucket** through presigned URLs.
 
-The API is the part that exists today. Vendor payouts and the web client are next.
+Both halves exist: the Nest API in `apps/api`, and a Next.js 16 web client in `apps/web`
+with the storefront, customer account, vendor portal and admin console. Vendors are paid
+through Stripe Connect after each delivery.
+
+**See it running in five minutes:** [Getting started](#getting-started).
+**What changed for the web client:** [docs/backend-changes.md](docs/backend-changes.md) ·
+[docs/web-tutorial.md](docs/web-tutorial.md) · [docs/roadmap-completion.md](docs/roadmap-completion.md)
 
 ---
 
@@ -80,9 +86,17 @@ The API is the part that exists today. Vendor payouts and the web client are nex
 | **`Notification`** — in-app inbox plus Socket.IO push | ✅ built |
 | **`ProductImage`** — presigned direct-to-bucket uploads (S3, R2, MinIO) | ✅ built |
 | Structured request logging with request ids | ✅ built |
-| Test suite — 499 unit, 96 end-to-end | ✅ built |
-| Stripe Connect vendor payouts | 🚧 planned |
-| Next.js 15 web client | 🚧 planned |
+| **Markets** → categories → subcategories, with contextual filters per category | ✅ built |
+| Product merchandising: brand, offers, kinds, facet attributes, kind-specific details | ✅ built |
+| Facet filtering and counts, related products, rating and sales aggregates | ✅ built |
+| Checkout quote: the cart split per vendor and priced for an address | ✅ built |
+| Platform commission, vendor statements, **Stripe Connect payouts** (Accounts v2) | ✅ built |
+| Vendor logo upload, nightly orphaned-object cleanup, Sentry error tracking | ✅ built |
+| Per-visitor rate limiting behind the web server, refresh-token grace window | ✅ built |
+| Demo seed: 56 products, 11 vendors, two months of order history | ✅ built |
+| Test suite: 584 unit, 107 end-to-end | ✅ built |
+| **Next.js 16 web client**: storefront, account, vendor portal, admin console | ✅ built |
+| Mobile app (Expo) | 🚧 planned |
 
 ---
 
@@ -91,8 +105,8 @@ The API is the part that exists today. Vendor payouts and the web client are nex
 | Role | Can |
 |---|---|
 | **Customer** | ✅ browse vendors, products, categories · search and filter · manage a cart across vendors and variants · save addresses · check out · cancel while `PENDING` · review delivered purchases · get in-app, realtime and email updates as each vendor moves their order |
-| **Vendor** | ✅ create storefronts · manage own products, variants and stock · upload product images · set delivery zones · read and advance own `VendorOrder`s · get notified and emailed about new orders and approval · 🚧 Stripe Connect payouts |
-| **Admin** | ✅ manage categories · approve and revoke vendors · approve, correct and merge species · move any order's status · platform analytics · 🚧 disputes |
+| **Vendor** | ✅ create storefronts · manage own products, variants and stock · upload product images · set delivery zones · read and advance own `VendorOrder`s · get notified and emailed about new orders and approval · ✅ Stripe Connect payouts and statements · ✅ storefront profile and logo |
+| **Admin** | ✅ manage categories · approve and revoke vendors · approve, correct and merge species · move any order's status · platform analytics · ✅ markets, category filters, commission rates, payout retry · 🚧 disputes |
 
 Roles are boolean flags on `User` (`isVendor`, `isAdmin`) carried in the access token,
 so guards authorize without a database round trip.
@@ -108,8 +122,8 @@ idempotent, and revoking it hides the storefront again without deleting anything
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
-│          🚧 Next.js 15 — App Router (SSR + RSC)                  │
-│      (customer) │ (vendor) │ (admin) │ route handlers            │
+│   ✅ Next.js 16 — App Router, backend-for-frontend (apps/web)    │
+│  storefront │ account │ vendor │ admin │ /api/* forwarder        │
 └───────────────┬───────────────────────────────┬──────────────────┘
                 │ HTTPS / REST                  │ ✅ Socket.IO
 ┌───────────────▼───────────────────────────────▼──────────────────┐
@@ -124,7 +138,7 @@ idempotent, and revoking it hides the storefront again without deleting anything
      │                 │                      │             │
 ┌────▼───────┐  ┌──────▼────────────┐  ┌──────▼──────┐  ┌───▼───────────┐
 │ ✅ Prisma 7 │  │ ✅ Redis           │  │ ✅ Stripe    │  │ ✅ Resend      │
-│   + pg     │  │  cache + BullMQ   │  │ 🚧 Connect   │  │   email       │
+│   + pg     │  │  cache + BullMQ   │  │ ✅ Connect   │  │   email       │
 └────┬───────┘  └───────────────────┘  └─────────────┘  └───────────────┘
      │
 ┌────▼───────────┐   ┌─────────────────────────────┐
@@ -165,8 +179,9 @@ idempotent, and revoking it hides the storefront again without deleting anything
   the object exists before recording it; file bytes never pass through the server
 - ✅ **One log line per request** — JSON with request id, status, duration and user id,
   written by the interceptor on success and by the exception filter on failure
-- 🚧 **Monorepo** via npm workspaces (`apps/api`, `apps/web`, `packages/*`)
-- 🚧 **Payouts queue** — registered alongside the email queue, waiting on Stripe Connect
+- ✅ **Monorepo** via npm workspaces (`apps/api`, `apps/web`, `packages/*`)
+- ✅ **Payouts queue**: a delivered vendor order is settled and transferred to the vendor's Connect account
+- ✅ **Backend-for-frontend**: tokens live in httpOnly cookies on the web origin; the browser never holds one
 
 ---
 
@@ -217,13 +232,27 @@ NotificationType   ORDER_PLACED · ORDER_CANCELLED · VENDOR_ORDER_PLACED ·
                    VENDOR_ORDER_STATUS · VENDOR_APPROVED · SPECIES_APPROVED
 ```
 
+### Added for the web client ✅
+
+```
+Market (1:N Category)     storefront navigation row; merchandising, not taxonomy
+Category                  + marketId, description, imageUrl, position, featured,
+                            filters  [{ key, label, options[] }]
+Product                   + brand, compareAtPrice, unit, kind (ProductKind), badges,
+                            attributes {key: [values]}, details (kind sections),
+                            requiresPrescription, coldChain,
+                            ratingAvg / ratingCount / soldCount (aggregates)
+Vendor                    + tagline, city, coverImageUrl, brandColor, logoKey (uploaded),
+                            stripeAccountId, payoutsEnabled, commissionRate
+VendorOrder               + commissionRate, commissionAmount, payoutAmount,
+                            payoutStatus (NOT_DUE · PENDING · PAID · FAILED),
+                            stripeTransferId, paidOutAt
+RefreshToken              + revokedAt (10 s reuse grace window)
+```
+
 ### Planned 🚧
 
 ```
-Vendor
- ├── logoKey              column exists; upload endpoint still to come
- └── stripeAccountId      Connect payouts
-
 ProductVariant
  └── Batch (1:N)          lot number + expiry, a prerequisite for recalls
 ```
@@ -717,49 +746,40 @@ A global rate limit of 100 requests/minute applies, auth routes are tightened to
 
 ## Repository structure
 
-### Today
-
 ```
 nuvita/
-├── api/                           # NestJS API
-│   ├── src/
-│   │   ├── main.ts
-│   │   ├── app.setup.ts           # shared by main.ts and the e2e suite
-│   │   ├── app.module.ts
-│   │   ├── common/
-│   │   │   ├── dto/               # pagination query + {data, meta} envelope
-│   │   │   ├── filters/           # global Prisma → HTTP mapping, failed-request log
-│   │   │   ├── interceptors/      # successful-request log
-│   │   │   ├── middleware/        # x-request-id
-│   │   │   ├── testing/           # cache and event-emitter mocks for unit tests
-│   │   │   └── utils/
+├── apps/
+│   ├── api/                        # NestJS API (see docs/backend-changes.md)
+│   │   ├── src/
+│   │   │   ├── main.ts · instrument.ts (Sentry) · app.module.ts · app.setup.ts
+│   │   │   ├── common/             # dto, filters, guards (client-ip throttler), utils
+│   │   │   ├── auth/ users/ vendors/ markets/ categories/ species/
+│   │   │   ├── products/ product-variants/ carts/ orders/ reviews/
+│   │   │   ├── addresses/ delivery-zones/ payments/ payouts/ admin/
+│   │   │   ├── notifications/      # inbox + Socket.IO gateway
+│   │   │   ├── uploads/            # presigned images, logos, nightly cleanup
+│   │   │   ├── events/ cache/ queues/ mail/ prisma/
 │   │   ├── prisma/
-│   │   ├── auth/      users/       vendors/
-│   │   ├── products/  categories/  carts/
-│   │   ├── species/   orders/      reviews/
-│   │   ├── product-variants/
-│   │   ├── addresses/ delivery-zones/
-│   │   ├── payments/
-│   │   ├── admin/
-│   │   ├── notifications/         # inbox endpoints + Socket.IO gateway
-│   │   ├── uploads/               # presigned product images, S3 client
-│   │   ├── events/                # domain event types + the listener
-│   │   ├── cache/                 # versioned Redis cache
-│   │   ├── queues/                # BullMQ email producer and worker
-│   │   └── mail/                  # Resend client + email templates
-│   ├── prisma/
-│   │   ├── schema.prisma
-│   │   ├── seed.ts                # the starting species list, idempotent
-│   │   └── migrations/            # includes two hand-written COALESCE indexes
-│   ├── test/                      # e2e suite + disposable-DB guard
-│   └── docker-compose.test.yml    # throwaway Postgres + Redis
-└── README.md
+│   │   │   ├── schema.prisma · migrations/
+│   │   │   ├── seed.ts             # species + the demo marketplace
+│   │   │   └── seed-data/catalog.json
+│   │   └── test/                   # e2e suites + disposable-DB guard
+│   └── web/                        # Next.js 16 (see docs/web-tutorial.md)
+│       └── src/
+│           ├── proxy.ts            # token refresh + route protection
+│           ├── app/
+│           │   ├── (shop)/         # storefront + /account
+│           │   ├── (auth)/         # /login, /register
+│           │   ├── vendor/         # vendor portal
+│           │   ├── admin/          # admin console
+│           │   └── api/            # [...path] forwarder, session/token
+│           ├── components/         # shell, shop, product, checkout, account, dash, vendor, admin
+│           └── lib/                # api, session, cookies, actions, hooks, types
+├── docs/                           # backend changes, web tutorial, roadmap completion
+├── dev/                            # local stack config
+├── docker-compose.yml              # Postgres, Redis, S3-compatible storage
+└── package.json                    # npm workspaces
 ```
-
-### Planned 🚧
-
-`api/` becomes `apps/api`, joined by `apps/web` (Next.js) and `packages/{types,utils,config}`
-under npm workspaces.
 
 ---
 
@@ -767,49 +787,53 @@ under npm workspaces.
 
 ### Prerequisites
 
-- Node.js 20+
-- PostgreSQL 16 (or a managed instance)
-- Redis 7 — optional for local development; without it the cache is in-memory and
-  queued emails do not run
-- Docker, for the test database and Redis
-- A Stripe account in test mode
-- Optional: an S3-compatible bucket (AWS S3, Cloudflare R2, MinIO) for product images,
-  and a [Resend](https://resend.com) API key for real email
+- Node.js 22+
+- Docker (for local Postgres and Redis, and for the e2e stack)
+- Optional: Stripe test keys, an S3-compatible bucket, a Resend API key
 
-### Install and run
+### Install and run (local demo)
 
 ```bash
-git clone <your-repo-url> nuvita
-cd nuvita/api
-
+git clone <your-repo-url> nuvita && cd nuvita
 npm install
-cp .env.example .env        # then fill it in
 
-npx prisma migrate deploy   # NOT db push - see "Two unique indexes"
-npx prisma generate
-npx tsx prisma/seed.ts      # the starting species list
+npm run stack:up                        # Postgres 5432 + Redis 6379 in Docker
 
-npm run start:dev
+cp apps/api/.env.example apps/api/.env
+#   DATABASE_URL="postgresql://nuvita:nuvita@localhost:5432/nuvita"
+#   JWT_SECRET / JWT_REFRESH_SECRET: two long random strings
+#   PAYMENTS_MODE="demo"                 checkout without a card (never in production)
+#   INTERNAL_API_SECRET="<random>"       the same value goes in apps/web/.env.local
+
+npm run db:migrate                      # migrate deploy - never db push
+npm run db:seed                         # species + the full demo marketplace
+
+cp apps/web/.env.example apps/web/.env.local   # API_URL, NEXT_PUBLIC_API_URL, INTERNAL_API_SECRET
+
+npm run dev:api                         # http://localhost:3000  (Swagger: /api/docs)
+npm run dev:web                         # http://localhost:3001
 ```
 
-> API → `http://localhost:3000/api/v1`
-> Swagger → `http://localhost:3000/api/docs`
-> Health → `http://localhost:3000/health`
+Demo accounts, all with the password **`nuvita-demo`**:
+
+| Account | Try |
+|---|---|
+| `jordan@nuvita.test` | Customer: a four-vendor cart where Ridgeway does not deliver to Oakland until you pick **Ranch** at checkout; order tracking; reviews |
+| `ridgeway@nuvita.test` | Vendor: dashboard, accept and ship orders, products and photos, delivery areas, payouts and statements |
+| `admin@nuvita.test` | Admin: approve the pending vendor and species, commission rates, categories and filters |
 
 Use `migrate deploy`, not `db push`: two unique indexes exist only in migration SQL and
-`db push` would skip them.
+`db push` would skip them. The seed runs under `tsx`, not `ts-node`. It is safe to repeat:
+it skips the demo when a catalogue exists, and skips it in production unless
+`SEED_DEMO=true`.
 
-The seed runs under `tsx` rather than `ts-node` — the generated Prisma client is
-TypeScript with ESM-style `.js` import specifiers, which `ts-node` cannot resolve.
+For image uploads locally, `npm run stack:storage` starts SeaweedFS on port 9000. Then set
+`S3_ENDPOINT=http://localhost:9000`, `S3_BUCKET=nuvita-media`, the keys from
+`dev/seaweedfs-s3.json`, and `S3_PUBLIC_BASE_URL=http://localhost:9000/nuvita-media`.
 
-A newly created vendor is unapproved and invisible, so after seeding a development
-catalogue, approve its vendors or `GET /products` comes back empty:
-
-```bash
-# PATCH /api/v1/vendors/:id/approve   as an admin
-```
-
-If you forward Stripe webhooks locally, the path is prefixed too:
+For real card payments, set `STRIPE_SECRET_KEY` in the API and
+`NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` in the web app, and leave `PAYMENTS_MODE` empty. To
+forward webhooks locally:
 
 ```bash
 stripe listen --forward-to localhost:3000/api/v1/payments/webhook
@@ -842,6 +866,13 @@ S3_ACCESS_KEY_ID="..."
 S3_SECRET_ACCESS_KEY="..."
 S3_ENDPOINT=""              # set for R2 / MinIO; leave empty for AWS
 S3_PUBLIC_BASE_URL=""       # a CDN in front of a public bucket; empty = signed URLs
+
+# Added for the web client - see apps/api/.env.example for every option
+INTERNAL_API_SECRET=""      # shared with apps/web; per-visitor rate limiting
+WEB_ORIGIN="http://localhost:3001"
+PAYMENTS_MODE=""            # "demo" for card-free checkout (ignored in production)
+PLATFORM_COMMISSION_RATE="0.12"
+SENTRY_DSN=""
 ```
 
 The API boots without Redis, Resend or S3, and only the feature that needs each one
@@ -860,10 +891,10 @@ on the first connection and succeed on the next.
 
 ```bash
 npx tsc --noEmit        # type check first - it catches what Jest cannot
-npm test                # 499 unit tests, 48 suites
+npm test                # 584 unit tests
 
 npm run test:e2e:up     # start the throwaway Postgres and Redis containers
-npm run test:e2e        # 96 tests, 3 suites, against a real database
+npm run test:e2e        # 107 tests, 4 suites, against a real database
 npm run test:e2e:down   # tear it down
 ```
 
@@ -888,8 +919,12 @@ service and gateway authentication, presigning and key ownership for images, and
 request logging. Unit tests swap the cache and event emitter for the mocks in
 `src/common/testing/infra-test-providers.ts`, so a service test never needs Redis.
 
-Not yet covered end to end: notifications, image uploads and the cache run through the
-e2e app but have no e2e assertions of their own.
+`test/infrastructure.e2e-spec.ts` covers the infrastructure end to end: cache hits and
+invalidation, live Socket.IO pushes and refused tokens, the presign → upload → confirm
+image and logo flows (storage faked in memory), facet filters, the checkout quote, payout
+settlement and statements, and concurrent refreshes inside the grace window.
+
+For the web app: `npx tsc --noEmit -p apps/web`, `npm run lint:web`, `npm run build:web`.
 
 ---
 
@@ -915,48 +950,56 @@ e2e app but have no e2e assertions of their own.
 | Email | Resend | ✅ |
 | Realtime | Socket.IO via `@nestjs/websockets` | ✅ |
 | Logging | Nest logger, one JSON line per request | ✅ |
-| Payouts | Stripe Connect | 🚧 |
+| Payouts | Stripe Connect (Accounts v2) + BullMQ | ✅ |
+| Error tracking | Sentry (`@sentry/nestjs`) | ✅ |
 
-### Frontend 🚧
+### Frontend
 
-Next.js 15 (App Router) · Tailwind CSS v4 · shadcn/ui · Zustand · TanStack Query ·
-React Hook Form + Zod · Stripe.js Elements · Recharts · Vitest + Playwright
+| Layer | Technology |
+|---|---|
+| Framework | Next.js 16 (App Router, Turbopack), React 19 |
+| Styling | Tailwind CSS v4, the prototype's design tokens and component classes |
+| Session | httpOnly cookies + `proxy.ts` refresh + `/api/*` forwarder (backend-for-frontend) |
+| Client data | TanStack Query |
+| Forms | Server actions with `useActionState`; client mutations through `/api/*` |
+| Payments | Stripe.js + Payment Element |
+| Realtime | `socket.io-client` |
+| Charts | Small dependency-free SVG charts |
 
 ---
 
 ## Roadmap
 
-Ordered so that migrations with wide reach land before the client that would have to
-be rewritten around them. The schema and infrastructure work is done; payouts are next.
+How each item below was finished: [docs/roadmap-completion.md](docs/roadmap-completion.md).
 
-### Done — infrastructure
+### Done: infrastructure
 - [x] Redis cache for the public catalogue, invalidated on write
 - [x] BullMQ queue for email
 - [x] S3-compatible uploads for product images
 - [x] `Notification` model + Socket.IO gateway for order and vendor-order status
 - [x] Structured logging and request ids
+- [x] Vendor logo upload
+- [x] End-to-end tests for notifications, uploads and the cache
+- [x] Error tracking (Sentry)
+- [x] A cleanup job for objects whose image row was deleted
 
-### Next — infrastructure leftovers
-- [ ] Vendor logo upload (`Vendor.logoKey` exists)
-- [ ] End-to-end tests for notifications, uploads and the cache
-- [ ] Error tracking (Sentry)
-- [ ] A cleanup job for objects whose image row was deleted
+### Done: payouts
+- [x] Stripe Connect per vendor (Accounts v2), with the delivered vendor order as the payout unit
+- [x] Platform commission and vendor statements
 
-### Then — payouts
-- [ ] Stripe Connect per vendor, with `VendorOrder.subtotal` as the payout unit
-- [ ] Platform commission and vendor statements
+### Done: client
+- [x] npm workspaces restructure (`apps/api`, `apps/web`, `packages/*`)
+- [x] Next.js 16 storefront, customer, vendor and admin portals
+- [x] Stripe Elements checkout
 
-### Then — client
-- [ ] npm workspaces restructure (`apps/api`, `apps/web`, `packages/*`)
-- [ ] Next.js 15 customer, vendor and admin portals
-- [ ] Stripe Elements checkout
-- [ ] Mobile app (React Native / Expo)
+### Next
+- [ ] Mobile app (React Native / Expo), with shared types in `packages/types`
 
 ### Later
-- [ ] Batch and expiry tracking per variant — real for food, beverages and
+- [ ] Batch and expiry tracking per variant: real for food, beverages and
       supplements, and a prerequisite for recalls
 - [ ] `tsvector` product search to replace `ILIKE`
-- [ ] Returns and refunds
+- [ ] Returns and refunds (reversing the shipment's transfer)
 
 ---
 
@@ -966,18 +1009,20 @@ be rewritten around them. The schema and infrastructure work is done; payouts ar
 |---|---|
 | Neon | Managed PostgreSQL |
 | Railway / Render | NestJS API |
-| Vercel | 🚧 Next.js frontend |
+| Vercel | Next.js web app |
 | Upstash / Redis Cloud | Managed Redis for the cache and BullMQ |
 | Cloudflare R2 / AWS S3 | Product images |
 | Resend | Transactional email |
-| Stripe | Payments · 🚧 Connect payouts |
+| Stripe | Payments · Connect payouts |
+| Sentry | Error tracking |
 
 ### Checklist
 
 - [ ] Set all production environment variables
 - [ ] `npx prisma migrate deploy` against the production database — never `db push`
 - [ ] Point the Stripe webhook at the production URL and set `STRIPE_WEBHOOK_SECRET`
-- [ ] Enable CORS for the production frontend origin
+- [ ] Set `WEB_ORIGIN` on the API and `API_URL` / `NEXT_PUBLIC_API_URL` / `INTERNAL_API_SECRET` on the web app
+- [ ] Leave `PAYMENTS_MODE` unset in production
 - [ ] Set `REDIS_URL` — required before running more than one API instance
 - [ ] Allow `PUT` from the frontend origin in the bucket's CORS rules, or browser
       uploads to the presigned URL will fail
@@ -985,7 +1030,8 @@ be rewritten around them. The schema and infrastructure work is done; payouts ar
 - [ ] Make sure the WebSocket path `/notifications` is proxied with upgrade headers
 - [ ] Seed the species list
 - [ ] Approve the launch vendors, or the catalogue is empty
-- [ ] Error monitoring (Sentry)
+- [ ] Set `SENTRY_DSN`
+- [ ] Point a Stripe webhook for `account.updated` at the API, so held payouts release when a vendor finishes onboarding
 - [ ] Review the rate limits for production traffic
 
 ---
