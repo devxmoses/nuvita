@@ -9,6 +9,7 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 import { DomainEvent, VendorApprovedEvent } from '../events/domain-events';
 import { CacheService } from '../cache/cache.service';
 import { CacheNamespace } from '../cache/cache-keys';
+import { DailyRow, dailySeries, sinceDays } from '../common/utils/daily-series';
 
 @Injectable()
 export class VendorsService {
@@ -165,6 +166,65 @@ export class VendorsService {
         _count:{select:{products:true, vendorOrders:true}},
       },
     });
+  }
+
+  // The vendor dashboard: 30 days of sales, the order pipeline, best sellers and
+  // anything about to run out. Cancelled vendor orders are excluded from sales.
+  async stats(vendorId:string, days = 30){
+    await this.findOne(vendorId);
+    const since = sinceDays(days);
+
+    const [daily, byStatus, totals, topProducts, lowStockProducts, lowStockVariants, rating] = await Promise.all([
+      this.prisma.$queryRaw<DailyRow[]>`
+        SELECT date_trunc('day', "createdAt") AS day, SUM("subtotal") AS amount, COUNT(*) AS count
+        FROM "VendorOrder"
+        WHERE "vendorId" = ${vendorId} AND "status" <> 'CANCELLED' AND "createdAt" >= ${since}
+        GROUP BY 1 ORDER BY 1
+      `,
+      this.prisma.vendorOrder.groupBy({by:['status'], where:{vendorId}, _count:{_all:true}, orderBy:{status:'asc'}}),
+      this.prisma.vendorOrder.aggregate({
+        where:{vendorId, status:{not:'CANCELLED'}, createdAt:{gte:since}},
+        _sum:{subtotal:true}, _count:{_all:true},
+      }),
+      this.prisma.product.findMany({
+        where:{vendorId},
+        orderBy:[{soldCount:'desc'}, {id:'asc'}],
+        take:5,
+        select:{id:true, name:true, soldCount:true, price:true, ratingAvg:true, stock:true},
+      }),
+      this.prisma.product.findMany({
+        where:{vendorId, isActive:true, stock:{lte:5}, variants:{none:{}}},
+        select:{id:true, name:true, stock:true},
+        orderBy:{stock:'asc'},
+        take:10,
+      }),
+      this.prisma.productVariant.findMany({
+        where:{product:{vendorId, isActive:true}, isActive:true, stock:{lte:5}},
+        select:{id:true, name:true, stock:true, product:{select:{id:true, name:true}}},
+        orderBy:{stock:'asc'},
+        take:10,
+      }),
+      this.prisma.review.aggregate({where:{product:{vendorId}}, _avg:{rating:true}, _count:{_all:true}}),
+    ]);
+
+    const revenue = totals._sum.subtotal ?? 0;
+    const orders = totals._count._all;
+
+    return {
+      windowDays:days,
+      revenue,
+      orders,
+      averageOrderValue: orders ? Math.round(revenue / orders) : 0,
+      ratingAvg: rating._avg.rating ?? 0,
+      ratingCount: rating._count._all,
+      series: dailySeries(daily, days),
+      ordersByStatus: Object.fromEntries(byStatus.map((row)=>[row.status, row._count._all])),
+      topProducts,
+      lowStock:[
+        ...lowStockProducts.map((p)=>({productId:p.id, name:p.name, stock:p.stock})),
+        ...lowStockVariants.map((v)=>({productId:v.product.id, variantId:v.id, name:`${v.product.name} (${v.name})`, stock:v.stock})),
+      ].sort((a, b)=>a.stock - b.stock),
+    };
   }
 
   // The vendor's own catalogue for the portal: inactive products included, which

@@ -79,6 +79,15 @@ export class VendorsController {
     return this.vendorsService.findProductsForOwner(id);
   }
 
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Dashboard numbers: 30-day sales series, pipeline, best sellers, low stock (owner or admin)' })
+  @ApiParam({ name: 'id' })
+  @UseGuards(JwtAuthGuard, VendorOwnerOrAdminGuard)
+  @Get(':id/stats')
+  stats(@Param('id') id: string) {
+    return this.vendorsService.stats(id);
+  }
+
   @ApiOperation({ summary: 'Get a single vendor by ID' })
   @ApiParam({ name: 'id' })
   @ApiResponse({ status: 200, description: 'The vendor' })
