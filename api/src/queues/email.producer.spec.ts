@@ -24,7 +24,7 @@ describe('EmailProducer', () => {
     expect(queue.add).toHaveBeenCalledWith(
       EmailJob.OrderConfirmation,
       { orderId: 'o1', buyerId: 'b1' },
-      expect.objectContaining({ jobId: 'order-confirm:o1' }),
+      expect.objectContaining({ jobId: 'order-confirm-o1' }),
     );
   });
 
@@ -54,8 +54,8 @@ describe('EmailProducer', () => {
     await producer.orderStatusChanged({ ...base, status: 'SHIPPED' });
 
     const ids = queue.add.mock.calls.map((call) => call[2].jobId);
-    expect(ids[0]).toBe('order-status:vo1:SHIPPED');
-    expect(ids[1]).toBe('order-status:vo1:DELIVERED');
+    expect(ids[0]).toBe('order-status-vo1-SHIPPED');
+    expect(ids[1]).toBe('order-status-vo1-DELIVERED');
     expect(ids[2]).toBe(ids[0]);
   });
 
@@ -73,7 +73,7 @@ describe('EmailProducer', () => {
     expect(queue.add).toHaveBeenCalledWith(
       EmailJob.VendorApproved,
       expect.objectContaining({ vendorId: 'v1' }),
-      expect.objectContaining({ jobId: 'vendor-approved:v1' }),
+      expect.objectContaining({ jobId: 'vendor-approved-v1' }),
     );
   });
 });

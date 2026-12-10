@@ -479,8 +479,8 @@ wrong for several.
 
 Listeners never call the mail provider. They enqueue a job holding **ids only**, and the
 worker reads fresh rows when it runs, so an email can never contain a stale snapshot of
-an order. Job ids are deterministic (`order-confirm:<orderId>`,
-`order-status:<vendorOrderId>:<status>`), so an event delivered twice queues one job.
+an order. Job ids are deterministic (`order-confirm-<orderId>`,
+`order-status-<vendorOrderId>-<status>`), so an event delivered twice queues one job.
 Jobs retry 3 times with exponential backoff; a job whose order no longer exists fails
 with `UnrecoverableError` instead of retrying forever. Without `RESEND_API_KEY` the
 worker logs each email instead of sending it.

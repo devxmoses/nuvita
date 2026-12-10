@@ -25,14 +25,14 @@ export class EmailProducer {
     }
 
     orderConfirmation(payload: OrderConfirmationPayload) {
-        return this.enqueue(EmailJob.OrderConfirmation, payload, `order-confirm:${payload.orderId}`);
+        return this.enqueue(EmailJob.OrderConfirmation, payload, `order-confirm-${payload.orderId}`);
     }
 
     vendorNewOrder(payload: VendorNewOrderPayload) {
         return this.enqueue(
             EmailJob.VendorNewOrder,
             payload,
-            `vendor-new-order:${payload.vendorOrderId}`,
+            `vendor-new-order-${payload.vendorOrderId}`,
         );
     }
 
@@ -40,11 +40,11 @@ export class EmailProducer {
         return this.enqueue(
             EmailJob.OrderStatusChanged,
             payload,
-            `order-status:${payload.vendorOrderId}:${payload.status}`,
+            `order-status-${payload.vendorOrderId}-${payload.status}`,
         );
     }
 
     vendorApproved(payload: VendorApprovedPayload) {
-        return this.enqueue(EmailJob.VendorApproved, payload, `vendor-approved:${payload.vendorId}`);
+        return this.enqueue(EmailJob.VendorApproved, payload, `vendor-approved-${payload.vendorId}`);
     }
 }
