@@ -37,7 +37,7 @@ export class ProductImagesService {
         // the row stores a key, never a url: a signed url expires, and a CDN domain
         // can change without rewriting every row
         return Promise.all(
-            images.map(async (image) => ({ ...image, url: await this.storage.urlFor(image.key) })),
+            images.map(async (image) => ({ ...image, url: await this.storage.displayUrl(image.key) })),
         );
     }
 

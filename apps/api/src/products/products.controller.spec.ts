@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { ProductsController } from './products.controller';
 import { ProductsService } from './products.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { StorageService } from '../uploads/storage.service';
 import { infraProviders } from '../common/testing/infra-test-providers';
 
 describe('ProductsController', () => {
@@ -24,6 +25,7 @@ describe('ProductsController', () => {
             }
           }
         },
+        { provide: StorageService, useValue: { displayUrl: jest.fn() } },
         ...infraProviders(),
       ],
     }).compile();

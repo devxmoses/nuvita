@@ -28,6 +28,7 @@ describe('ProductImagesService', () => {
       presignUpload: jest.fn().mockResolvedValue({ uploadUrl: 'https://u', key: 'products/p1/abc.webp' }),
       statObject: jest.fn().mockResolvedValue({ bytes: 1234, mimeType: 'image/webp' }),
       urlFor: jest.fn().mockResolvedValue('https://read/abc.webp'),
+      displayUrl: jest.fn().mockResolvedValue('https://read/abc.webp'),
       delete: jest.fn().mockResolvedValue(undefined),
     };
 
@@ -134,7 +135,7 @@ describe('ProductImagesService', () => {
       const images = await service.findAllForProduct('p1');
 
       expect(images[0].url).toBe('https://read/abc.webp');
-      expect(storage.urlFor).toHaveBeenCalledWith('products/p1/abc.webp');
+      expect(storage.displayUrl).toHaveBeenCalledWith('products/p1/abc.webp');
     });
   });
 

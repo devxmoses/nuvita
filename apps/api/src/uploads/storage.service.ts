@@ -134,6 +134,7 @@ export class StorageService implements OnModuleInit {
     }
 
     async delete(key: string): Promise<void> {
+        if (StorageService.isExternal(key)) return;
         const { client, bucket } = this.assertConfigured();
         try {
             await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
@@ -144,10 +145,26 @@ export class StorageService implements OnModuleInit {
         }
     }
 
+    // An image row may hold an absolute URL instead of a bucket key: catalogue
+    // imported from elsewhere, or the demo seed's hosted photos. Those are served
+    // as they are and never signed or deleted from our bucket.
+    static isExternal(key: string): boolean {
+        return /^https?:\/\//i.test(key);
+    }
+
+    // For read paths that must never fail a whole page over one image: listings
+    // and product pages. Null when the key is a bucket key and no bucket is set up.
+    async displayUrl(key: string): Promise<string | null> {
+        if (StorageService.isExternal(key) || this.publicBaseUrl) return this.urlFor(key);
+        if (!this.client || !this.bucket) return null;
+        return this.urlFor(key);
+    }
+
     // A CDN in front of a public bucket needs no signing, so S3_PUBLIC_BASE_URL
     // short-circuits this. Without one the bucket stays private and each read gets
     // a short-lived signed GET instead.
     async urlFor(key: string): Promise<string> {
+        if (StorageService.isExternal(key)) return key;
         if (this.publicBaseUrl) return `${this.publicBaseUrl.replace(/\/$/, '')}/${key}`;
 
         const { client, bucket } = this.assertConfigured();

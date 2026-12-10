@@ -30,6 +30,21 @@ export class ProductsController {
     return this.productsService.findAll(query);
   }
 
+  @ApiOperation({ summary: 'Facet counts for the listing sidebar: brands, attribute values, price range' })
+  @ApiResponse({ status: 200, description: 'Counts over the scope, ignoring the facets themselves' })
+  @Get('facets')
+  facets(@Query() query:FindProductsQueryDto) {
+    const {vendorId, categoryId, segments, speciesId, q, market, category, kind, deals} = query;
+    return this.productsService.facets({vendorId, categoryId, segments, speciesId, q, market, category, kind, deals});
+  }
+
+  @ApiOperation({ summary: 'Products related to this one: same category or same vendor, best sellers first' })
+  @ApiParam({ name: 'id' })
+  @Get(':id/related')
+  related(@Param('id') id: string) {
+    return this.productsService.related(id);
+  }
+
   @ApiOperation({ summary: 'Get a single product by ID' })
   @ApiParam({ name: 'id'})
   @ApiResponse({ status: 200, description: 'The product' })

@@ -145,4 +145,32 @@ describe('StorageService', () => {
       expect(getSignedUrl).toHaveBeenCalled();
     });
   });
+
+  describe('external image urls', () => {
+    const PHOTO = 'https://images.unsplash.com/photo-1?w=900';
+
+    it('serves an absolute url as it is, without signing', async () => {
+      const service = await build();
+      await expect(service.urlFor(PHOTO)).resolves.toBe(PHOTO);
+      expect(getSignedUrl).not.toHaveBeenCalled();
+    });
+
+    it('never tries to delete an external url from the bucket', async () => {
+      const service = await build({} as Record<string, string>);
+      // unconfigured storage would throw if it got as far as the bucket
+      await expect(service.delete(PHOTO)).resolves.toBeUndefined();
+    });
+  });
+
+  describe('displayUrl', () => {
+    it('returns null for a bucket key when storage is not configured, instead of throwing', async () => {
+      const service = await build({} as Record<string, string>);
+      await expect(service.displayUrl('products/p1/a.webp')).resolves.toBeNull();
+    });
+
+    it('still serves external urls when storage is not configured', async () => {
+      const service = await build({} as Record<string, string>);
+      await expect(service.displayUrl('https://cdn.example/a.jpg')).resolves.toBe('https://cdn.example/a.jpg');
+    });
+  });
 });

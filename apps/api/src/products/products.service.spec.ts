@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { NotFoundException } from '@nestjs/common';
 import { ProductsService } from './products.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { StorageService } from '../uploads/storage.service';
 import { FindProductsQueryDto } from './dto/find-products-query.dto';
 import { Segment } from '../../generated/prisma/enums';
 import { cacheServiceMock, infraProviders } from '../common/testing/infra-test-providers';
@@ -13,7 +14,7 @@ describe('ProductsService', () => {
 
   const PRODUCT = {
     id: 'p1', name: 'Cold Pressed Ginger Shot 250ml', slug: 'cold-pressed-ginger-shot-250ml',
-    price: 4999, stock: 10, isActive: true, vendorId: 'v1',
+    price: 4999, stock: 10, isActive: true, vendorId: 'v1', images: [],
   };
   const BASE = {
     name: 'Cold Pressed Ginger Shot 250ml', price: 4999, vendorId: 'v1',
@@ -51,6 +52,7 @@ describe('ProductsService', () => {
       providers: [
         ProductsService,
         { provide: PrismaService, useValue: prisma },
+        { provide: StorageService, useValue: { displayUrl: jest.fn(async (key: string) => `https://img/${key}`) } },
         ...infraProviders((cache = cacheServiceMock())),
       ],
     }).compile();
@@ -226,7 +228,7 @@ describe('ProductsService', () => {
       await service.findAll(query({ categoryId: 'c1' }));
 
       expect(prisma.product.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({ where: expect.objectContaining({ categoryId: { in: ['c1'] } }) }),
+        expect.objectContaining({ where: expect.objectContaining({ AND: [{ categoryId: { in: ['c1'] } }] }) }),
       );
     });
 
@@ -239,7 +241,7 @@ describe('ProductsService', () => {
 
       expect(prisma.product.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: expect.objectContaining({ categoryId: { in: ['c1', 'c2', 'c3'] } }),
+          where: expect.objectContaining({ AND: [{ categoryId: { in: ['c1', 'c2', 'c3'] } }] }),
         }),
       );
     });
@@ -250,7 +252,7 @@ describe('ProductsService', () => {
       await service.findAll(query({ categoryId: 'c1' }));
 
       expect(prisma.product.count).toHaveBeenCalledWith({
-        where: expect.objectContaining({ categoryId: { in: ['c1', 'c2'] } }),
+        where: expect.objectContaining({ AND: [{ categoryId: { in: ['c1', 'c2'] } }] }),
       });
     });
 
@@ -266,7 +268,7 @@ describe('ProductsService', () => {
       await service.findAll(query({ categoryId: 'ghost' }));
 
       expect(prisma.product.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({ where: expect.objectContaining({ categoryId: { in: [] } }) }),
+        expect.objectContaining({ where: expect.objectContaining({ AND: [{ categoryId: { in: [] } }] }) }),
       );
     });
 
@@ -275,7 +277,7 @@ describe('ProductsService', () => {
 
       expect(prisma.product.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: expect.objectContaining({ vendorId: 'v1', categoryId: { in: ['c1'] } }),
+          where: expect.objectContaining({ vendorId: 'v1', AND: [{ categoryId: { in: ['c1'] } }] }),
         }),
       );
     });
@@ -316,7 +318,7 @@ describe('ProductsService', () => {
       await service.findAll(query({ sortBy: 'price', order: 'asc' }));
 
       expect(prisma.product.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({ orderBy: { price: 'asc' } }),
+        expect.objectContaining({ orderBy: [{ price: 'asc' }, { id: 'asc' }] }),
       );
     });
 
@@ -536,6 +538,122 @@ describe('ProductsService', () => {
 
       await expect(service.create({ ...BASE, categoryId: 'missing' })).rejects.toThrow();
       expect(cache.invalidate).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('storefront filters', () => {
+    const query = (over: Partial<FindProductsQueryDto> = {}) =>
+      ({ page: 1, limit: 20, sortBy: 'createdAt', order: 'desc', ...over }) as FindProductsQueryDto;
+    const where = () => prisma.product.findMany.mock.calls[0][0].where;
+
+    it('widens values of one facet and narrows across facets', async () => {
+      await service.findAll(query({ attrs: ['diet:Organic', 'diet:Vegan', 'form:Capsule'] }));
+
+      expect(where().AND).toEqual([
+        {
+          OR: [
+            { attributes: { path: ['diet'], array_contains: ['Organic'] } },
+            { attributes: { path: ['diet'], array_contains: ['Vegan'] } },
+          ],
+        },
+        { OR: [{ attributes: { path: ['form'], array_contains: ['Capsule'] } }] },
+      ]);
+    });
+
+    it('keeps a value that itself contains a colon', async () => {
+      await service.findAll(query({ attrs: ['ratio:1:2'] }));
+      expect(where().AND[0].OR[0].attributes).toEqual({ path: ['ratio'], array_contains: ['1:2'] });
+    });
+
+    it('resolves a category slug to its subtree', async () => {
+      prisma.category.findUnique.mockResolvedValue({ id: 'c1' });
+      prisma.$queryRaw.mockResolvedValue([{ id: 'c1' }, { id: 'c9' }]);
+
+      await service.findAll(query({ category: 'poultry' }));
+
+      expect(where().AND).toEqual([{ categoryId: { in: ['c1', 'c9'] } }]);
+    });
+
+    it('answers an unknown category slug with an empty page, without querying products', async () => {
+      prisma.category.findUnique.mockResolvedValue(null);
+
+      const result = await service.findAll(query({ category: 'nope' }));
+
+      expect(result.data).toEqual([]);
+      expect(result.meta.total).toBe(0);
+      expect(prisma.product.findMany).not.toHaveBeenCalled();
+    });
+
+    it('filters by market through its categories', async () => {
+      prisma.$queryRaw.mockResolvedValue([{ id: 'c1' }, { id: 'c2' }]);
+
+      await service.findAll(query({ market: 'livestock' }));
+
+      expect(where().AND).toEqual([{ categoryId: { in: ['c1', 'c2'] } }]);
+    });
+
+    it('applies price, rating, brand and deal filters', async () => {
+      await service.findAll(query({ minPrice: 1000, maxPrice: 5000, minRating: 4, brands: ['Northline'], deals: true }));
+
+      expect(where()).toEqual(expect.objectContaining({
+        price: { gte: 1000, lte: 5000 },
+        ratingAvg: { gte: 4 },
+        brand: { in: ['Northline'] },
+        compareAtPrice: { not: null },
+      }));
+    });
+
+    it('counts a product as in stock when any active variant is', async () => {
+      await service.findAll(query({ inStock: true }));
+
+      expect(where().AND).toEqual([
+        { OR: [{ stock: { gt: 0 } }, { variants: { some: { isActive: true, stock: { gt: 0 } } } }] },
+      ]);
+    });
+
+    it('searches the brand as well as the name and description', async () => {
+      await service.findAll(query({ q: 'northline' }));
+      expect(where().AND[0].OR).toContainEqual({ brand: { contains: 'northline', mode: 'insensitive' } });
+    });
+
+    it('attaches a resolved url to each card image', async () => {
+      prisma.product.findMany.mockResolvedValue([{ ...PRODUCT, images: [{ key: 'products/p1/a.webp' }] }]);
+
+      const result = await service.findAll(query());
+
+      expect(result.data[0].images[0].url).toBe('https://img/products/p1/a.webp');
+    });
+  });
+
+  describe('facets', () => {
+    it('counts brands and attribute values, and reports the price range', async () => {
+      prisma.product.findMany.mockResolvedValue([
+        { brand: 'Northline', price: 1800, attributes: { diet: ['Organic'] } },
+        { brand: 'Northline', price: 2600, attributes: { diet: ['Organic', 'Vegan'] } },
+        { brand: null, price: 900, attributes: {} },
+      ]);
+
+      const facets = await service.facets({});
+
+      expect(facets.total).toBe(3);
+      expect(facets.brands).toEqual([{ value: 'Northline', count: 2 }]);
+      expect(facets.attributes.diet).toEqual([{ value: 'Organic', count: 2 }, { value: 'Vegan', count: 1 }]);
+      expect(facets.price).toEqual({ min: 900, max: 2600 });
+    });
+  });
+
+  describe('merchandising fields', () => {
+    it('rejects attributes that are not lists of strings', async () => {
+      await expect(service.create({ ...BASE, attributes: { diet: 'Organic' as unknown as string[] } }))
+        .rejects.toThrow(/list of at most/);
+    });
+
+    it('rejects a compare-at price that is not above the price', async () => {
+      await expect(service.create({ ...BASE, compareAtPrice: 4999 })).rejects.toThrow(/compareAtPrice/);
+    });
+
+    it('checks the compare-at price against the price already stored on update', async () => {
+      await expect(service.update('p1', { compareAtPrice: 3000 })).rejects.toThrow(/compareAtPrice/);
     });
   });
 });

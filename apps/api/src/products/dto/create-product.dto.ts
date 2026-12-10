@@ -1,7 +1,7 @@
 import {Matches, Min, IsBoolean, IsInt, IsOptional, IsString, MinLength,
-    IsArray, ArrayMinSize, ArrayUnique, IsEnum } from "class-validator";
+    IsArray, ArrayMinSize, ArrayUnique, IsEnum, IsObject, MaxLength, ArrayMaxSize } from "class-validator";
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Segment } from '../../../generated/prisma/enums';
+import { ProductKind, Segment } from '../../../generated/prisma/enums';
 
 export class CreateProductDto {
     @ApiProperty({example: 'Cold Pressed Ginger Shot 250ml', minLength:2})
@@ -70,8 +70,60 @@ export class CreateProductDto {
     @IsString({ each: true })
     speciesIds?: string[];
 
+    @ApiPropertyOptional({ example: 'Northline' })
+    @IsOptional()
+    @IsString()
+    @MaxLength(60)
+    brand?: string;
 
+    @ApiPropertyOptional({ example: 5999, description: 'Previous price in minor units, shown struck through while on offer' })
+    @IsOptional()
+    @IsInt()
+    @Min(0)
+    compareAtPrice?: number;
 
+    @ApiPropertyOptional({ example: 'bag', description: 'What one unit is' })
+    @IsOptional()
+    @IsString()
+    @MaxLength(40)
+    unit?: string;
 
+    @ApiPropertyOptional({ enum: ProductKind, default: ProductKind.GENERAL, description: 'Which product-page template to render' })
+    @IsOptional()
+    @IsEnum(ProductKind)
+    kind?: ProductKind;
 
+    @ApiPropertyOptional({ example: ['Organic', 'Bestseller'] })
+    @IsOptional()
+    @IsArray()
+    @ArrayMaxSize(6)
+    @IsString({ each: true })
+    @MaxLength(24, { each: true })
+    badges?: string[];
+
+    @ApiPropertyOptional({
+        example: { diet: ['Organic', 'Vegan'] },
+        description: 'Facet values keyed like the category filters. Each value is a list of strings.',
+    })
+    @IsOptional()
+    @IsObject()
+    attributes?: Record<string, string[]>;
+
+    @ApiPropertyOptional({
+        example: { specs: { Weight: '900 g' }, ingredients: 'Wheat flour, water, salt.' },
+        description: 'Kind-specific product page sections. See ProductDetails.',
+    })
+    @IsOptional()
+    @IsObject()
+    details?: Record<string, unknown>;
+
+    @ApiPropertyOptional({ example: false, description: 'Prescription-only veterinary product' })
+    @IsOptional()
+    @IsBoolean()
+    requiresPrescription?: boolean;
+
+    @ApiPropertyOptional({ example: false, description: 'Must ship refrigerated' })
+    @IsOptional()
+    @IsBoolean()
+    coldChain?: boolean;
 }

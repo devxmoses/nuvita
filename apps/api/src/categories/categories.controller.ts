@@ -33,6 +33,14 @@ export class CategoriesController {
     return this.categoriesService.findAll();
   }
 
+  @ApiOperation({ summary: 'A category by slug, with subcategories, siblings, breadcrumbs and its facets' })
+  @ApiParam({ name: 'slug' })
+  @ApiResponse({ status: 404, description: 'Category not found' })
+  @Get('by-slug/:slug')
+  findBySlug(@Param('slug') slug: string) {
+    return this.categoriesService.findBySlug(slug);
+  }
+
   @ApiOperation({ summary: 'Get a single category by ID' })
   @ApiParam({ name: 'id' })
   @ApiResponse({ status: 200, description: 'The category' })

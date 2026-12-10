@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { CategoriesController } from './categories.controller';
 import { CategoriesService } from './categories.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { infraProviders } from '../common/testing/infra-test-providers';
 
 describe('CategoriesController', () => {
   let controller: CategoriesController;
@@ -23,6 +24,7 @@ describe('CategoriesController', () => {
             },
           },
         },
+        ...infraProviders(),
       ],
     }).compile();
 

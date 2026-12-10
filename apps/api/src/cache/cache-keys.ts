@@ -4,6 +4,7 @@ export const CacheNamespace = {
     Vendors: 'vendors',
     Categories: 'categories',
     Species: 'species',
+    Markets: 'markets',
 } as const;
 
 export type CacheNamespace = (typeof CacheNamespace)[keyof typeof CacheNamespace];

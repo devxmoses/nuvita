@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { CategoriesService } from './categories.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { infraProviders } from '../common/testing/infra-test-providers';
 
 
 describe('CategoriesService', () => {
@@ -14,6 +15,7 @@ describe('CategoriesService', () => {
       update: jest.Mock;
       delete: jest.Mock;
     };
+    market: { findUnique: jest.Mock };
     $queryRaw: jest.Mock;
   };
 
@@ -26,6 +28,7 @@ describe('CategoriesService', () => {
         update: jest.fn(),
         delete: jest.fn(),
       },
+      market: { findUnique: jest.fn() },
       // the ancestor walk used to reject a cycle. The default answers with the
       // proposed parent alone, i.e. a parent with no ancestors of its own.
       $queryRaw: jest.fn().mockResolvedValue([{ id: 'parent-1' }]),
@@ -38,6 +41,7 @@ describe('CategoriesService', () => {
           provide: PrismaService,
           useValue: prisma,
         },
+        ...infraProviders(),
       ],
     }).compile();
 
@@ -158,7 +162,7 @@ describe('CategoriesService', () => {
 
 
   describe('findAll', () => {
-    it('lists categories with children included, ordered by name', async () => {
+    it('lists categories with children included, in position then name order', async () => {
       const categories = [{ id: '1', name: 'Fruit' }];
       prisma.category.findMany.mockResolvedValue(categories);
 
@@ -166,7 +170,7 @@ describe('CategoriesService', () => {
 
       expect(prisma.category.findMany).toHaveBeenCalledWith({
         include: { children: true },
-        orderBy: { name: 'asc' },
+        orderBy: [{ position: 'asc' }, { name: 'asc' }],
       });
       expect(result).toBe(categories);
     });
@@ -295,4 +299,48 @@ describe('CategoriesService', () => {
   });
 
   
+
+  describe('findBySlug', () => {
+    it("inherits the parent's filters when a subcategory has none of its own", async () => {
+      const parentFilters = [{ key: 'diet', label: 'Dietary', options: ['Organic'] }];
+      prisma.category.findUnique.mockResolvedValue({
+        id: 'sub', slug: 'bakery', filters: [], market: null, children: [],
+        parent: {
+          id: 'groceries', filters: parentFilters,
+          market: { id: 'm1', slug: 'human', name: 'Food & Wellness' },
+          children: [{ id: 'sub', name: 'Bakery', slug: 'bakery' }],
+        },
+      });
+
+      const result = await service.findBySlug('bakery');
+
+      expect(result.filters).toEqual(parentFilters);
+      expect(result.market).toEqual({ id: 'm1', slug: 'human', name: 'Food & Wellness' });
+      expect(result.siblings).toHaveLength(1);
+    });
+
+    it('keeps its own filters when it has them', async () => {
+      const own = [{ key: 'form', label: 'Form', options: ['Capsule'] }];
+      prisma.category.findUnique.mockResolvedValue({
+        id: 'c', slug: 'nutrition', filters: own, market: { id: 'm1' }, children: [], parent: null,
+      });
+
+      const result = await service.findBySlug('nutrition');
+      expect(result.filters).toBe(own);
+      expect(result.siblings).toEqual([]);
+    });
+
+    it('throws NotFoundException for an unknown slug', async () => {
+      prisma.category.findUnique.mockResolvedValue(null);
+      await expect(service.findBySlug('nope')).rejects.toThrow(NotFoundException);
+    });
+  });
+
+  describe('market assignment', () => {
+    it('refuses a marketId that does not exist', async () => {
+      prisma.market.findUnique.mockResolvedValue(null);
+      await expect(service.create({ name: 'Poultry', marketId: 'missing' })).rejects.toThrow(NotFoundException);
+      expect(prisma.category.create).not.toHaveBeenCalled();
+    });
+  });
 });

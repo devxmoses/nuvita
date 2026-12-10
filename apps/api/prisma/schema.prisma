@@ -56,6 +56,11 @@ model Vendor {
   isApproved    Boolean        @default(false)
   approvedAt    DateTime?
   logoKey       String?
+  // storefront presentation, shown on vendor cards and the storefront page
+  tagline       String?
+  city          String?
+  coverImageUrl String?
+  brandColor    String?
   products      Product[]
   orderItems    OrderItem[]
   vendorOrders  VendorOrder[]
@@ -66,19 +71,69 @@ model Vendor {
   @@index([isApproved])
 }
 
+// A storefront department: the top row of the navigation (Food & Wellness, Pets,
+// Livestock & Farm, Equipment). Merchandising, not taxonomy - a market groups
+// top-level categories for browsing and says nothing about what a product is
+// (Category) or who it is for (segments, species).
+model Market {
+  id         String     @id @default(cuid())
+  slug       String     @unique
+  name       String
+  shortName  String?
+  blurb      String?
+  imageUrl   String?
+  // a name from the web app's icon set: leaf, paw, barn, stethoscope
+  icon       String?
+  position   Int        @default(0)
+  categories Category[]
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+}
+
 model Category {
-  id        String     @id @default(cuid())
-  name      String
-  slug      String     @unique
-  segments  Segment[]
-  parentId  String?
-  parent    Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
-  children  Category[] @relation("CategoryHierarchy")
-  products  Product[]
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
+  id          String     @id @default(cuid())
+  name        String
+  slug        String     @unique
+  description String?
+  imageUrl    String?
+  position    Int        @default(0)
+  // promoted to the top navigation row next to the markets (Poultry, Fishery)
+  featured    Boolean    @default(false)
+  // contextual facets shown on this category's listing:
+  // [{ key: "diet", label: "Dietary", options: ["Organic", "Vegan"] }]
+  // matched against Product.attributes[key]
+  filters     Json       @default("[]")
+  segments    Segment[]
+  marketId    String?
+  market      Market?    @relation(fields: [marketId], references: [id], onDelete: SetNull)
+  parentId    String?
+  parent      Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children    Category[] @relation("CategoryHierarchy")
+  products    Product[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
 
   @@index([segments(ops: ArrayOps)], type: Gin)
+  @@index([marketId])
+  @@index([parentId])
+}
+
+// Which product-page template to render: each kind shows the sections a buyer of
+// that kind of product needs (nutrition table, guaranteed analysis, withdrawal
+// periods, technical specs...). See ProductDetails in products/product-details.ts.
+enum ProductKind {
+  GENERAL
+  FOOD
+  BEVERAGE
+  SUPPLEMENT
+  WELLNESS
+  PETFOOD
+  PET
+  FEED
+  VET
+  AGRI
+  EQUIPMENT
+  LIVE
 }
 
 enum Segment {
@@ -106,29 +161,49 @@ model Species {
 }
 
 model Product {
-  id          String           @id @default(cuid())
-  name        String
-  slug        String
-  description String?
-  price       Int
-  stock       Int              @default(0)
-  isActive    Boolean          @default(true)
-  segments    Segment[]
-  species     Species[]
-  vendorId    String
-  vendor      Vendor           @relation(fields: [vendorId], references: [id], onDelete: Cascade)
-  categoryId  String?
-  category    Category?        @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  orderItems  OrderItem[]
-  variants    ProductVariant[]
-  images      ProductImage[]
-  cartItems   CartItem[]
-  reviews     Review[]
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
+  id                   String           @id @default(cuid())
+  name                 String
+  slug                 String
+  description          String?
+  brand                String?
+  price                Int
+  // the previous price, shown struck through; set only while on offer
+  compareAtPrice       Int?
+  // what one unit is: bag, box, dozen, 6 x 330 ml
+  unit                 String?
+  kind                 ProductKind      @default(GENERAL)
+  badges               String[]         @default([])
+  // facet values, keyed like Category.filters: { "diet": ["Organic", "Vegan"] }
+  attributes           Json             @default("{}")
+  // kind-specific sections: nutrition, analysis, dosage, specs... (ProductDetails)
+  details              Json?
+  requiresPrescription Boolean          @default(false)
+  coldChain            Boolean          @default(false)
+  // denormalised for sorting and cards; recomputed from Review rows on every
+  // review write, and adjusted by checkout and cancellation
+  ratingAvg            Float            @default(0)
+  ratingCount          Int              @default(0)
+  soldCount            Int              @default(0)
+  stock                Int              @default(0)
+  isActive             Boolean          @default(true)
+  segments             Segment[]
+  species              Species[]
+  vendorId             String
+  vendor               Vendor           @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  categoryId           String?
+  category             Category?        @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  orderItems           OrderItem[]
+  variants             ProductVariant[]
+  images               ProductImage[]
+  cartItems            CartItem[]
+  reviews              Review[]
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
 
   @@unique([vendorId, slug])
   @@index([segments(ops: ArrayOps)], type: Gin)
+  @@index([categoryId])
+  @@index([isActive, soldCount])
 }
 
 model ProductVariant {

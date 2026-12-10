@@ -1,4 +1,6 @@
-import { ArrayUnique, IsArray, IsEnum, IsOptional, IsString, Matches, MinLength } from "class-validator";
+import { ArrayMaxSize, ArrayUnique, IsArray, IsBoolean, IsEnum, IsInt, IsOptional, IsString, IsUrl, Matches, MaxLength, Min, MinLength, ValidateNested } from "class-validator";
+import { Type } from "class-transformer";
+import { CategoryFilterDto } from "./category-filter.dto";
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Segment } from '../../../generated/prisma/enums';
 
@@ -34,4 +36,39 @@ export class CreateCategoryDto {
     @ArrayUnique()
     @IsEnum(Segment, { each: true })
     segments?: Segment[]
+
+    @ApiPropertyOptional({ example: 'clxmarket0000000000000000', description: 'The storefront market this top-level category is listed under' })
+    @IsOptional()
+    @IsString()
+    marketId?: string;
+
+    @ApiPropertyOptional({ example: 'Feed, minerals and supplies for cattle, goats, sheep and horses.' })
+    @IsOptional()
+    @IsString()
+    @MaxLength(400)
+    description?: string;
+
+    @ApiPropertyOptional({ example: 'https://images.unsplash.com/photo-1500595046743-cd271d694d30' })
+    @IsOptional()
+    @IsUrl({ require_tld: false })
+    imageUrl?: string;
+
+    @ApiPropertyOptional({ example: 3, description: 'Order within its market or parent, lowest first' })
+    @IsOptional()
+    @IsInt()
+    @Min(0)
+    position?: number;
+
+    @ApiPropertyOptional({ example: false, description: 'Promote to the top navigation row' })
+    @IsOptional()
+    @IsBoolean()
+    featured?: boolean;
+
+    @ApiPropertyOptional({ type: [CategoryFilterDto], description: 'Contextual facets for this category listing' })
+    @IsOptional()
+    @IsArray()
+    @ArrayMaxSize(8)
+    @ValidateNested({ each: true })
+    @Type(() => CategoryFilterDto)
+    filters?: CategoryFilterDto[];
 }

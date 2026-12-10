@@ -27,6 +27,7 @@ import { MailModule } from './mail/mail.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { UploadsModule } from './uploads/uploads.module';
 import { DomainEventsModule } from './events/events.module';
+import { MarketsModule } from './markets/markets.module';
 import { RequestIdMiddleware } from './common/middleware/request-id.middleware';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
 
@@ -65,6 +66,7 @@ import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
     NotificationsModule,
     UploadsModule,
     DomainEventsModule,
+    MarketsModule,
   ],
   controllers: [AppController],
   providers: [
