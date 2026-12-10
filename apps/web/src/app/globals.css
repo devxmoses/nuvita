@@ -94,6 +94,9 @@
 @layer components {
 
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 140px; }
+/* Closed drawers sit translated off the right edge; clip, unlike hidden, stops
+   them widening the page without breaking the sticky header. */
+html, body { overflow-x: clip; }
 body {
   background: var(--paper);
   color: var(--ink);

@@ -23,7 +23,7 @@ export function SearchBox({ markets, autoFocus = false, onDone }: { markets: Mar
 
     useEffect(() => {
         const term = q.trim();
-        if (term.length < 2) { setResults([]); return; }
+        if (term.length < 2) return;
         const controller = new AbortController();
         const timer = setTimeout(async () => {
             const query = new URLSearchParams({ q: term, limit: '6', sortBy: 'soldCount' });
@@ -57,6 +57,7 @@ export function SearchBox({ markets, autoFocus = false, onDone }: { markets: Mar
         router.push(`/shop?${query}`);
     };
 
+    // results from an earlier, longer query are ignored once the box is short again
     const suggestions: { term?: string; product?: ProductCard }[] = q.trim().length < 2 ? POPULAR.map((term) => ({ term })) : results.map((p) => ({ product: p }));
 
     return (

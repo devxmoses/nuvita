@@ -35,7 +35,8 @@ export default async function ShopPage({ searchParams }: PageProps<'/shop'>) {
     const markets = await getMarkets();
     const { category, market } = await loadScope(search, markets);
     const params = apiParams(search);
-    const { sortBy: _s, order: _o, page: _p, limit: _l, attrs: _a, brands: _b, minPrice: _mi, maxPrice: _ma, minRating: _r, inStock: _i, ...scopeParams } = params;
+    // facet counts are over the scope only, ignoring the facets themselves
+    const scopeParams = { market: params.market, category: params.category, q: params.q, deals: params.deals };
 
     const [results, facets] = await Promise.all([
         publicApi<Paginated<Product>>(`/products${toQuery(params)}`, 30),

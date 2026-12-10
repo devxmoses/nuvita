@@ -24,7 +24,9 @@ export async function apiClient<T>(path: string, init: { method?: string; body?:
     return data as T;
 }
 
+// A full navigation on purpose: after signing in, every server component and
+// the cached client data must start again as the signed-in user.
 export function toLogin() {
     const next = `${window.location.pathname}${window.location.search}`;
-    window.location.href = `/login?next=${encodeURIComponent(next)}`;
+    window.location.assign(`/login?next=${encodeURIComponent(next)}`);
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { apiClient, ClientApiError, toLogin } from './client';
 import type { Cart } from './types';
 import { useSession, useToast } from '@/components/providers';
@@ -129,8 +129,9 @@ export function useRecentlyViewed(currentId?: string) {
     return { ids, clear: () => write([]) };
 }
 
+// false during server render and hydration, true afterwards: for UI that reads
+// localStorage, which the server cannot see
+const noop = () => () => {};
 export function useMounted() {
-    const [mounted, setMounted] = useState(false);
-    useEffect(() => setMounted(true), []);
-    return mounted;
+    return useSyncExternalStore(noop, () => true, () => false);
 }
