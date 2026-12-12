@@ -42,7 +42,10 @@ export function HeaderActions({ socketUrl, firstName }: { socketUrl: string; fir
                         </span>
                     </button>
                     {menuOpen && (
-                        <div className="popover right-0 top-[calc(100%+6px)] w-60 p-2" onClick={() => setMenuOpen(false)}>
+                        <div className="popover right-0 top-[calc(100%+6px)] w-60 p-2"
+                            // close on a link click only: closing on any click would unmount the
+                            // sign-out form mid-click, before the browser submits it
+                            onClick={(e) => { if ((e.target as HTMLElement).closest('a')) setMenuOpen(false); }}>
                             <Link className="side-link" href="/account"><Icon name="user" className="w-4 h-4" />Your account</Link>
                             <Link className="side-link" href="/account/orders"><Icon name="truck" className="w-4 h-4" />Orders</Link>
                             <Link className="side-link" href="/account/wishlist"><Icon name="heart" className="w-4 h-4" />Saved items</Link>
