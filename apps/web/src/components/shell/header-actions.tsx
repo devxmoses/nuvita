@@ -47,6 +47,8 @@ export function HeaderActions({ socketUrl, firstName }: { socketUrl: string; fir
                             <Link className="side-link" href="/account/orders"><Icon name="truck" className="w-4 h-4" />Orders</Link>
                             <Link className="side-link" href="/account/wishlist"><Icon name="heart" className="w-4 h-4" />Saved items</Link>
                             <Link className="side-link" href="/vendor"><Icon name="store" className="w-4 h-4" />{session.isVendor ? 'Vendor portal' : 'Sell on Nuvita'}</Link>
+                            <Link className="side-link" href="/account/support"><Icon name="message" className="w-4 h-4" />Help & support</Link>
+                            {(session.isSupport || session.isAdmin) && <Link className="side-link" href="/support"><Icon name="users" className="w-4 h-4" />Support desk</Link>}
                             {session.isAdmin && <Link className="side-link" href="/admin"><Icon name="settings" className="w-4 h-4" />Admin console</Link>}
                             <form action={logout} className="border-t border-line mt-2 pt-2">
                                 <button className="side-link w-full"><Icon name="logout" className="w-4 h-4" />Sign out</button>

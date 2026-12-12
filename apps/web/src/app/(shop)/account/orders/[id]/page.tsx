@@ -104,6 +104,11 @@ export default async function OrderPage({ params, searchParams }: PageProps<'/ac
                         <div className="flex justify-between"><span className="text-ink-3">Delivery</span><span className="tabular">{money(order.deliveryTotal)}</span></div>
                         <div className="flex justify-between pt-2 border-t border-line font-semibold"><span>Total</span><span className="tabular">{money(order.total)}</span></div>
                     </div>
+                    <Link href={`/account/support/new?order=${order.id}`} className="panel p-4 flex items-center gap-3 text-sm hover:border-line-2">
+                        <Icon name="message" className="w-5 h-5 text-brand" />
+                        <span className="flex-1"><b className="block">Problem with this order?</b><span className="text-ink-3">Contact support - we&apos;ll have the order details already.</span></span>
+                        <Icon name="chevronRight" className="w-4 h-4 text-ink-3" />
+                    </Link>
                     {address && (
                         <div className="panel p-5 text-sm">
                             <h2 className="font-semibold">Delivering to</h2>

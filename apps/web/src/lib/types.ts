@@ -291,6 +291,7 @@ export interface User {
     name: string;
     isAdmin: boolean;
     isVendor: boolean;
+    isSupport?: boolean;
     createdAt: string;
 }
 
@@ -331,4 +332,47 @@ export interface DeliveryZone {
     fee: number;
     freeAbove: number | null;
     isActive: boolean;
+}
+
+// ---------------------------------------------------------------- support
+export type TicketStatus = 'NEW' | 'OPEN' | 'WAITING_ON_CUSTOMER' | 'ESCALATED' | 'RESOLVED' | 'CLOSED';
+export type TicketPriority = 'P1' | 'P2' | 'P3' | 'P4';
+export type TicketCategory = 'ORDER' | 'DELIVERY' | 'PAYMENT' | 'REFUND' | 'ACCOUNT' | 'VENDOR' | 'TECHNICAL' | 'OTHER';
+export type TicketImpact = 'BLOCKED' | 'DEGRADED' | 'QUESTION';
+export type EscalationTeam = 'ENGINEERING' | 'PAYMENTS' | 'VENDOR_OPERATIONS' | 'TRUST_AND_SAFETY';
+
+export interface TicketMessage {
+    id: string;
+    body: string;
+    internal: boolean;
+    createdAt: string;
+    authorId: string;
+    author: { id: string; name: string; isSupport: boolean; isAdmin: boolean };
+}
+
+export interface Ticket {
+    id: string;
+    number: number;
+    ref: string;
+    subject: string;
+    category: TicketCategory;
+    impact: TicketImpact;
+    priority: TicketPriority;
+    status: TicketStatus;
+    requesterId: string;
+    requester: { id: string; name: string; email: string };
+    assignee: { id: string; name: string } | null;
+    orderId: string | null;
+    orderRef: string | null;
+    order: { id: string; status: OrderStatus; total: number } | null;
+    escalatedTo: EscalationTeam | null;
+    requestId: string | null;
+    firstResponseDueAt: string;
+    firstRespondedAt: string | null;
+    resolvedAt: string | null;
+    createdAt: string;
+    updatedAt: string;
+    sla: { state: 'met' | 'on_track' | 'at_risk' | 'breached'; minutesLeft: number | null };
+    _count?: { messages: number };
+    messages?: TicketMessage[];
 }

@@ -21,7 +21,7 @@ export default async function AdminLayout({ children }: LayoutProps<'/admin'>) {
             { href: '/admin/catalogue', label: 'Markets & categories', icon: 'layers' },
             { href: '/admin/species', label: 'Species', icon: 'paw', count: overview?.queues.pendingSpecies },
         ] },
-        { label: 'People', items: [{ href: '/admin/users', label: 'Users', icon: 'users' }] },
+        { label: 'People', items: [{ href: '/admin/users', label: 'Users', icon: 'users' }, { href: '/support', label: 'Support desk', icon: 'message' }] },
     ];
     return <DashShell role="Admin" nav={nav} user={user} org={{ name: 'Nuvita operations', color: '#2f7d53', sub: 'Marketplace console' }}>{children}</DashShell>;
 }

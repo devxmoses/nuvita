@@ -96,7 +96,32 @@ through Stripe Connect after each delivery.
 | Demo seed: 56 products, 11 vendors, two months of order history | ✅ built |
 | Test suite: 584 unit, 107 end-to-end | ✅ built |
 | **Next.js 16 web client**: storefront, account, vendor portal, admin console | ✅ built |
+| **Technical support desk**: tickets, priority × response targets, agent role, customer and order lookup, system status, support references on errors | ✅ built |
 | Mobile app (Expo) | 🚧 planned |
+
+---
+
+## Technical support
+
+Nuvita includes the tooling and the practice for supporting it. Full guide:
+[docs/support/](docs/support/README.md).
+
+- **For customers:** Help & support in the account, "Problem with this order?"
+  on every order, and a **support reference** on every error, which is the
+  API's request id. Customers are notified when an agent replies.
+- **For agents** (`/support`):
+  - a queue sorted by priority and first-response deadline, with on track,
+    at risk and overdue badges;
+  - internal notes, canned replies, and escalation to named teams;
+  - a customer view, and order lookup by `NV-` reference;
+  - a live **system status** page.
+- **Policy:**
+  - [priority = impact × urgency](docs/support/sla-and-priority.md), with
+    first-response targets of P1 1h, P2 4h, P3 24h and P4 72h;
+  - [runbooks](docs/support/runbooks.md) for every recurring problem;
+  - [escalation rules](docs/support/escalation.md);
+  - [canned replies and house style](docs/support/macros.md);
+  - [root-cause write-ups of real incidents](docs/support/incidents.md).
 
 ---
 
@@ -821,6 +846,7 @@ Demo accounts, all with the password **`nuvita-demo`**:
 | `jordan@nuvita.test` | Customer: a four-vendor cart where Ridgeway does not deliver to Oakland until you pick **Ranch** at checkout; order tracking; reviews |
 | `ridgeway@nuvita.test` | Vendor: dashboard, accept and ship orders, products and photos, delivery areas, payouts and statements |
 | `admin@nuvita.test` | Admin: approve the pending vendor and species, commission rates, categories and filters |
+| `support@nuvita.test` | Support agent: work the ticket queue at `/support`, look up customers and orders, check system status |
 
 To put the demo on a hosted database such as Neon, use `npm run db:seed:remote -- --yes`.
 It seeds locally and copies the data across in one transaction, because the seed is too

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = { title: 'Help & returns' };
@@ -16,6 +17,10 @@ export default function HelpPage() {
         <div className="max-w-3xl mx-auto px-4 md:px-6 pt-10">
             <h1 className="font-display text-4xl">Help & returns</h1>
             <p className="mt-2 text-ink-3">Answers to the questions shoppers ask most.</p>
+            <div className="mt-6 panel p-5 flex flex-wrap items-center gap-4 bg-brand-50 border-brand-100">
+                <span className="flex-1 min-w-[220px]"><b className="block">Still need help?</b><span className="text-sm text-ink-2">Open a request and a real person will reply. Critical payment and sign-in problems are answered within an hour.</span></span>
+                <Link href="/account/support/new" className="btn btn-primary">Contact support</Link>
+            </div>
             <div className="mt-8 panel divide-line">
                 {FAQ.map(([q, a]) => (
                     <details key={q} className="group p-5">

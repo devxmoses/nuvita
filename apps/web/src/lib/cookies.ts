@@ -19,6 +19,7 @@ export interface TokenClaims {
     email?: string;
     isAdmin?: boolean;
     isVendor?: boolean;
+    isSupport?: boolean;
     exp: number;
 }
 

@@ -8,6 +8,7 @@ export interface Session {
     email: string;
     isAdmin: boolean;
     isVendor: boolean;
+    isSupport: boolean;
 }
 
 // The signed-in user as far as the UI is concerned, read from the access token
@@ -16,7 +17,7 @@ export async function getSession(): Promise<Session | null> {
     const store = await cookies();
     const claims = decodeJwt(store.get(ACCESS_COOKIE)?.value);
     if (!claims || secondsUntil(claims.exp) <= 0) return null;
-    return { userId: claims.sub, email: claims.email ?? '', isAdmin: !!claims.isAdmin, isVendor: !!claims.isVendor };
+    return { userId: claims.sub, email: claims.email ?? '', isAdmin: !!claims.isAdmin, isVendor: !!claims.isVendor, isSupport: !!claims.isSupport };
 }
 
 export async function hasRefreshToken() {

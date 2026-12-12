@@ -16,7 +16,7 @@ const INTERNAL_API_SECRET = process.env.INTERNAL_API_SECRET ?? '';
 // refresh a little early, so a token never expires between here and the API
 const REFRESH_MARGIN_SECONDS = 30;
 
-const PROTECTED = ['/account', '/checkout', '/vendor', '/admin'];
+const PROTECTED = ['/account', '/checkout', '/vendor', '/admin', '/support'];
 
 async function refresh(request: NextRequest, refreshToken: string) {
     try {

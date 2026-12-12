@@ -10,6 +10,7 @@ const LINKS: [string, string, IconName][] = [
     ['/account/reviews', 'Reviews', 'star'],
     ['/account/wishlist', 'Saved items', 'heart'],
     ['/account/addresses', 'Addresses', 'pin'],
+    ['/account/support', 'Help & support', 'message'],
     ['/account/notifications', 'Notifications', 'bell'],
     ['/account/profile', 'Profile', 'user'],
 ];

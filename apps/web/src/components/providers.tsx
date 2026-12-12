@@ -13,6 +13,7 @@ export interface ClientSession {
     name?: string;
     isAdmin: boolean;
     isVendor: boolean;
+    isSupport?: boolean;
 }
 const SessionContext = createContext<ClientSession | null>(null);
 export const useSession = () => useContext(SessionContext);
