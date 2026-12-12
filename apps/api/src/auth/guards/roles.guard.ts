@@ -4,9 +4,10 @@ import { Role } from "../enums/role.enum";
 import { ROLES_KEY } from "../decorators/roles.decorator";
 import { Observable } from "rxjs";
 
-const ROLE_FIELD: Record<Role, 'isAdmin' | 'isVendor'> = {
+const ROLE_FIELD: Record<Role, 'isAdmin' | 'isVendor' | 'isSupport'> = {
     [Role.Admin]: 'isAdmin',
     [Role.Vendor]: 'isVendor',
+    [Role.Support]: 'isSupport',
 };
 
 

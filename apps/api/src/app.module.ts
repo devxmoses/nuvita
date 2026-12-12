@@ -29,6 +29,7 @@ import { UploadsModule } from './uploads/uploads.module';
 import { DomainEventsModule } from './events/events.module';
 import { MarketsModule } from './markets/markets.module';
 import { PayoutsModule } from './payouts/payouts.module';
+import { SupportModule } from './support/support.module';
 import { RequestIdMiddleware } from './common/middleware/request-id.middleware';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
 
@@ -69,6 +70,7 @@ import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
     DomainEventsModule,
     MarketsModule,
     PayoutsModule,
+    SupportModule,
   ],
   controllers: [AppController],
   providers: [

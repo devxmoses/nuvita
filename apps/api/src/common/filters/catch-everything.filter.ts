@@ -66,11 +66,17 @@ export class CatchEveryFilter implements ExceptionFilter {
             });
         }
 
+        // The request id goes back to the client, so a customer can quote it to
+        // support and the agent can find the exact log line for their failure.
+        const failedRequest = ctx.getRequest<{ id?: string; headers?: Record<string, unknown> }>();
+        const requestId = failedRequest?.id ?? (failedRequest?.headers?.['x-request-id'] as string | undefined);
+
         const responseBody = {
             statusCode: httpStatus,
             timestamp: new Date().toISOString(),
             path: httpAdapter.getRequestUrl(ctx.getRequest()),
             message,
+            ...(requestId ? { requestId } : {}),
         }
 
         httpAdapter.reply(ctx.getResponse(),responseBody, httpStatus);

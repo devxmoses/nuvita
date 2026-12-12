@@ -411,6 +411,108 @@ async function seedDemo() {
             data: { name: 'Alpaca', slug: 'alpaca', segment: 'LIVESTOCK', isApproved: false, suggestedById: vendorByKey.get('fieldline')!.ownerId },
         });
 
+        // ------------------------------------------------------------ support desk
+        // An agent, and a queue that shows every state a ticket can be in: an
+        // unanswered P1, a breached P3, an escalation, a vendor question and a
+        // resolved history for the response-time stats.
+        const agent = await db.user.create({
+            data: { email: 'support@nuvita.test', name: 'Sam Rivera', passwordHash, isSupport: true, createdAt: daysAgo(200) },
+        });
+        const minutesAgo = (m: number) => new Date(Date.now() - m * 60000);
+        const shopper = (name: string) => shoppers[SHOPPERS.findIndex(([n]) => n === name)];
+        const lastOrder = (buyerId: string) => db.order.findFirst({ where: { buyerId, status: 'DELIVERED' }, orderBy: { createdAt: 'desc' }, select: { id: true } });
+        const due = (from: Date, minutes: number) => new Date(from.getTime() + minutes * 60000);
+        const SLA = { P1: 60, P2: 240, P3: 1440, P4: 4320 } as const;
+
+        type Seeded = {
+            requester: { id: string }; subject: string; category: 'ORDER' | 'DELIVERY' | 'PAYMENT' | 'REFUND' | 'ACCOUNT' | 'VENDOR' | 'TECHNICAL' | 'OTHER';
+            impact: 'BLOCKED' | 'DEGRADED' | 'QUESTION'; priority: keyof typeof SLA;
+            status: 'NEW' | 'OPEN' | 'WAITING_ON_CUSTOMER' | 'ESCALATED' | 'RESOLVED' | 'CLOSED';
+            openedMinutesAgo: number; orderId?: string; requestId?: string; escalatedTo?: 'ENGINEERING' | 'PAYMENTS' | 'VENDOR_OPERATIONS' | 'TRUST_AND_SAFETY';
+            messages: { from: 'customer' | 'agent'; body: string; internal?: boolean; minutesAgo: number }[];
+        };
+        const danaOrder = await lastOrder(shopper('Dana Reyes').id);
+        const ridgewayOwner = { id: vendorByKey.get('ridgeway')!.ownerId };
+        const tickets: Seeded[] = [
+            {
+                requester: jordan, subject: 'Charged but my order still says awaiting payment', category: 'PAYMENT', impact: 'BLOCKED', priority: 'P1',
+                status: 'NEW', openedMinutesAgo: 48, requestId: 'b7e2c9d1-4f6a-4c1e-9a2b-3d5f7e9a1c24',
+                messages: [{ from: 'customer', minutesAgo: 48, body: 'I paid with my card and my bank shows the money taken, but the order page still says "Awaiting payment". The checkout showed an error with reference b7e2c9d1-4f6a-4c1e-9a2b-3d5f7e9a1c24.' }],
+            },
+            {
+                requester: jordan, subject: "Ridgeway won't deliver to my home address", category: 'DELIVERY', impact: 'DEGRADED', priority: 'P2',
+                status: 'WAITING_ON_CUSTOMER', openedMinutesAgo: 26 * 60,
+                messages: [
+                    { from: 'customer', minutesAgo: 26 * 60, body: 'My cart says Ridgeway Feed & Livestock does not deliver to Oakland. I need the mineral lick for the ranch. Is this a bug?' },
+                    { from: 'agent', minutesAgo: 25 * 60, body: "Hi Jordan,\n\nNot a bug - each vendor ships its own part of an order, and Ridgeway doesn't deliver to Oakland yet. Your saved Ranch address in Petaluma is covered, though: choose it at checkout and the whole cart goes through.\n\nI've passed Oakland on to Ridgeway as a requested area." },
+                ],
+            },
+            {
+                requester: shopper('Priya Shah'), subject: 'Product page shows "Something went wrong"', category: 'TECHNICAL', impact: 'DEGRADED', priority: 'P3',
+                status: 'NEW', openedMinutesAgo: 30 * 60, requestId: '5c1d8e3f-2a7b-4e90-b6c4-81f2a9d0e6b7',
+                messages: [{ from: 'customer', minutesAgo: 30 * 60, body: 'Some product pages show "Something went wrong" the first time and work if I refresh. Reference 5c1d8e3f-2a7b-4e90-b6c4-81f2a9d0e6b7. Chrome on Windows.' }],
+            },
+            {
+                requester: shopper('Dana Reyes'), subject: 'Feed bag arrived torn', category: 'ORDER', impact: 'DEGRADED', priority: 'P2',
+                status: 'ESCALATED', escalatedTo: 'VENDOR_OPERATIONS', openedMinutesAgo: 5 * 60, orderId: danaOrder?.id,
+                messages: [
+                    { from: 'customer', minutesAgo: 5 * 60, body: 'One of the bags in my last order arrived torn and about a third of it spilled in the box. Photo attached to my email.' },
+                    { from: 'agent', minutesAgo: 4 * 60, body: "Hi Dana,\n\nSorry about that - thank you for the photo. I've asked the vendor to send a replacement bag and I'll confirm the delivery date here by tomorrow. You don't need to return the damaged one." },
+                    { from: 'agent', internal: true, minutesAgo: 4 * 60 - 5, body: 'Escalated to vendor ops: second torn-bag report this month from the same vendor. Asked them to check packing on 25 kg bags. Replacement, not refund, per the customer.' },
+                ],
+            },
+            {
+                requester: ridgewayOwner, subject: 'Why are my payouts on hold?', category: 'VENDOR', impact: 'QUESTION', priority: 'P4',
+                status: 'OPEN', openedMinutesAgo: 9 * 60,
+                messages: [{ from: 'customer', minutesAgo: 9 * 60, body: 'My statement shows several orders as "Held". When will I be paid for them?' }],
+            },
+            {
+                requester: shopper('Marcus Thompson'), subject: "Can't sign in", category: 'ACCOUNT', impact: 'BLOCKED', priority: 'P1',
+                status: 'RESOLVED', openedMinutesAgo: 3 * 24 * 60,
+                messages: [
+                    { from: 'customer', minutesAgo: 3 * 24 * 60, body: 'It keeps saying too many attempts. I need to reorder feed today.' },
+                    { from: 'agent', minutesAgo: 3 * 24 * 60 - 22, body: "Hi Marcus,\n\nAfter 5 attempts in a minute sign-ins pause briefly to protect your account. I checked and your account is fine - the email had a space at the end. Try again now, without the space." },
+                    { from: 'customer', minutesAgo: 3 * 24 * 60 - 40, body: "That was it, I'm in. Thanks!" },
+                ],
+            },
+            {
+                requester: shopper('Henry Walsh'), subject: 'Can I change my delivery address after ordering?', category: 'ORDER', impact: 'QUESTION', priority: 'P4',
+                status: 'CLOSED', openedMinutesAgo: 9 * 24 * 60,
+                messages: [
+                    { from: 'customer', minutesAgo: 9 * 24 * 60, body: 'I ordered to my work address by mistake.' },
+                    { from: 'agent', minutesAgo: 9 * 24 * 60 - 180, body: "Hi Henry,\n\nOrders keep the address they were placed with, so the vendor ships exactly where you chose. While it's still awaiting payment you can cancel it from Account › Orders and order again to the right address." },
+                ],
+            },
+            {
+                requester: shopper('Lucia Romero'), subject: 'Refund for a cancelled order', category: 'REFUND', impact: 'DEGRADED', priority: 'P2',
+                status: 'RESOLVED', openedMinutesAgo: 6 * 24 * 60,
+                messages: [
+                    { from: 'customer', minutesAgo: 6 * 24 * 60, body: 'I cancelled an order before it was paid. Will I be charged?' },
+                    { from: 'agent', minutesAgo: 6 * 24 * 60 - 95, body: "Hi Lucia,\n\nNo - the order was cancelled before any payment went through, so nothing was charged and the items went back on sale." },
+                ],
+            },
+        ];
+        for (const t of tickets) {
+            const opened = minutesAgo(t.openedMinutesAgo);
+            const firstAgent = t.messages.find((m) => m.from === 'agent' && !m.internal);
+            const ticket = await db.supportTicket.create({
+                data: {
+                    subject: t.subject, category: t.category, impact: t.impact, priority: t.priority, status: t.status,
+                    requesterId: t.requester.id, orderId: t.orderId, requestId: t.requestId, escalatedTo: t.escalatedTo,
+                    assigneeId: firstAgent ? agent.id : null,
+                    firstResponseDueAt: due(opened, SLA[t.priority]),
+                    firstRespondedAt: firstAgent ? minutesAgo(firstAgent.minutesAgo) : null,
+                    resolvedAt: t.status === 'RESOLVED' || t.status === 'CLOSED' ? minutesAgo(t.messages[t.messages.length - 1].minutesAgo - 30) : null,
+                    createdAt: opened,
+                },
+            });
+            for (const m of t.messages) {
+                await db.supportMessage.create({
+                    data: { ticketId: ticket.id, authorId: m.from === 'agent' ? agent.id : t.requester.id, body: m.body, internal: m.internal ?? false, createdAt: minutesAgo(m.minutesAgo) },
+                });
+            }
+        }
+
         // ------------------------------------------------------------ notifications
         const notes: { userId: string; type: NotificationType; title: string; body: string; data: Prisma.InputJsonValue; createdAt: Date; readAt?: Date }[] = [
             { userId: jordan.id, type: 'VENDOR_ORDER_STATUS', title: 'Your Ridgeway shipment is on its way', body: 'Ridgeway Feed & Livestock marked their part of your order as shipped.', data: { orderId: jordanOrder1.id }, createdAt: daysAgo(1) },
@@ -424,7 +526,7 @@ async function seedDemo() {
             orders: await db.order.count(), reviews: await db.review.count(),
         };
         console.log('seeded demo marketplace', counts);
-        console.log(`demo logins (password "${DEMO_PASSWORD}"): ${admin.email} · ${jordan.email} · ridgeway@nuvita.test`);
+        console.log(`demo logins (password "${DEMO_PASSWORD}"): ${admin.email} · ${jordan.email} · ridgeway@nuvita.test · support@nuvita.test`);
     }, { timeout: 600_000, maxWait: 10_000 });
 }
 

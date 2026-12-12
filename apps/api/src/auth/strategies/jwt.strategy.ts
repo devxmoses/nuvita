@@ -13,11 +13,13 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
         });
     }
  
-    async validate(payload: {sub:string; email:string, isAdmin:boolean, isVendor:boolean }){
+    async validate(payload: {sub:string; email:string, isAdmin:boolean, isVendor:boolean, isSupport?:boolean }){
         return {
             id: payload.sub, 
             email: payload.email,
             isAdmin: payload.isAdmin,
+            // tokens issued before the role existed carry no claim: not support
+            isSupport: payload.isSupport === true,
             isVendor: payload.isVendor,
         
         };

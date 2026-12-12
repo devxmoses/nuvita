@@ -137,7 +137,7 @@ describe('AuthService', () => {
       await service.login(USER);
 
       expect(jwt.sign).toHaveBeenCalledWith(
-        { sub: 'u1', email: 'customer@test.com', isAdmin: false, isVendor: true },
+        { sub: 'u1', email: 'customer@test.com', isAdmin: false, isVendor: true, isSupport: false },
         { secret: 'access-secret', expiresIn: '15m' },
       );
     });

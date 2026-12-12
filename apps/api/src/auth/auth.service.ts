@@ -39,9 +39,9 @@ export class AuthService {
         return crypto.createHash('sha256').update(token).digest('hex');
     }
 
-    async login(user: {id: string, email: string, isAdmin:boolean, isVendor:boolean}){
+    async login(user: {id: string, email: string, isAdmin:boolean, isVendor:boolean, isSupport?:boolean}){
         const accessToken = this.jwtService.sign(
-            {sub: user.id, email: user.email, isAdmin:user.isAdmin, isVendor:user.isVendor },
+            {sub: user.id, email: user.email, isAdmin:user.isAdmin, isVendor:user.isVendor, isSupport:user.isSupport === true },
             {
                 secret: this.configService.get<string>('JWT_SECRET'),
                 expiresIn: this.configService.get<JwtSignOptions['expiresIn']>('JWT_SECRET_EXPIRATION_TIME') ?? '15m',

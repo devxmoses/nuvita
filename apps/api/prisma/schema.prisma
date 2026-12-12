@@ -14,12 +14,15 @@ datasource db {
 }
 
 model User {
-  id               String         @id @default(cuid())
-  email            String         @unique
+  id               String           @id @default(cuid())
+  email            String           @unique
   passwordHash     String
   name             String
-  isVendor         Boolean        @default(false)
-  isAdmin          Boolean        @default(false)
+  isVendor         Boolean          @default(false)
+  isAdmin          Boolean          @default(false)
+  // support agents work the ticket queue and look up customers and orders,
+  // without the admin console's catalogue, vendor and payout powers
+  isSupport        Boolean          @default(false)
   vendors          Vendor[]
   refreshTokens    RefreshToken[]
   orders           Order[]
@@ -28,8 +31,11 @@ model User {
   addresses        Address[]
   notifications    Notification[]
   suggestedSpecies Species[]
-  createdAt        DateTime       @default(now())
-  updatedAt        DateTime       @updatedAt
+  ticketsRequested SupportTicket[]  @relation("TicketRequester")
+  ticketsAssigned  SupportTicket[]  @relation("TicketAssignee")
+  supportMessages  SupportMessage[]
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
 }
 
 model RefreshToken {
@@ -239,21 +245,22 @@ enum OrderStatus {
 }
 
 model Order {
-  id                String        @id @default(cuid())
+  id                String          @id @default(cuid())
   buyerId           String
-  buyer             User          @relation(fields: [buyerId], references: [id])
-  status            OrderStatus   @default(PENDING)
-  itemsTotal        Int           @default(0)
-  deliveryTotal     Int           @default(0)
+  buyer             User            @relation(fields: [buyerId], references: [id])
+  status            OrderStatus     @default(PENDING)
+  itemsTotal        Int             @default(0)
+  deliveryTotal     Int             @default(0)
   total             Int
   shippingAddressId String?
-  shippingAddress   Address?      @relation(fields: [shippingAddressId], references: [id], onDelete: SetNull)
+  shippingAddress   Address?        @relation(fields: [shippingAddressId], references: [id], onDelete: SetNull)
   shippingSnapshot  Json?
   items             OrderItem[]
   vendorOrders      VendorOrder[]
   payments          Payment[]
-  createdAt         DateTime      @default(now())
-  updated           DateTime      @updatedAt
+  supportTickets    SupportTicket[]
+  createdAt         DateTime        @default(now())
+  updated           DateTime        @updatedAt
 
   @@index([buyerId, status])
 }
@@ -437,6 +444,7 @@ enum NotificationType {
   VENDOR_ORDER_STATUS
   VENDOR_APPROVED
   SPECIES_APPROVED
+  SUPPORT_REPLY
 }
 
 model Notification {
@@ -453,4 +461,97 @@ model Notification {
 
   @@index([userId, readAt])
   @@index([userId, createdAt])
+}
+
+// ---------------------------------------------------------------- support
+
+// NEW: nobody has answered yet · OPEN: being worked · WAITING_ON_CUSTOMER: the
+// ball is with the customer · ESCALATED: handed to another team · RESOLVED:
+// fixed, the customer can still reply · CLOSED: done
+enum TicketStatus {
+  NEW
+  OPEN
+  WAITING_ON_CUSTOMER
+  ESCALATED
+  RESOLVED
+  CLOSED
+}
+
+// P1 critical (money taken, many users, security) → P4 question. Each has a
+// first-response target; see support/sla.ts.
+enum TicketPriority {
+  P1
+  P2
+  P3
+  P4
+}
+
+enum TicketCategory {
+  ORDER
+  DELIVERY
+  PAYMENT
+  REFUND
+  ACCOUNT
+  VENDOR
+  TECHNICAL
+  OTHER
+}
+
+// What the customer says the problem is doing to them - half of the priority
+enum TicketImpact {
+  BLOCKED
+  DEGRADED
+  QUESTION
+}
+
+enum EscalationTeam {
+  ENGINEERING
+  PAYMENTS
+  VENDOR_OPERATIONS
+  TRUST_AND_SAFETY
+}
+
+model SupportTicket {
+  id                 String           @id @default(cuid())
+  // the reference customers quote: SUP-1001
+  number             Int              @unique @default(autoincrement())
+  subject            String
+  category           TicketCategory
+  impact             TicketImpact     @default(QUESTION)
+  priority           TicketPriority   @default(P3)
+  status             TicketStatus     @default(NEW)
+  requesterId        String
+  requester          User             @relation("TicketRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  assigneeId         String?
+  assignee           User?            @relation("TicketAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  orderId            String?
+  order              Order?           @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  escalatedTo        EscalationTeam?
+  // a support reference the customer saw on an error page, if they had one
+  requestId          String?
+  firstResponseDueAt DateTime
+  firstRespondedAt   DateTime?
+  resolvedAt         DateTime?
+  messages           SupportMessage[]
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  @@index([status, priority])
+  @@index([requesterId])
+  @@index([assigneeId])
+  @@index([orderId])
+}
+
+model SupportMessage {
+  id        String        @id @default(cuid())
+  ticketId  String
+  ticket    SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  body      String
+  // internal notes are for agents only and never reach the customer
+  internal  Boolean       @default(false)
+  createdAt DateTime      @default(now())
+
+  @@index([ticketId, createdAt])
 }
