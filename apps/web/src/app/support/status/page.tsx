@@ -42,7 +42,7 @@ export default async function StatusPage() {
                     </li>
                 ))}
             </ul>
-            <p className="mt-4 text-sm text-ink-3">What to do for each state is in <span className="font-mono">docs/support/runbooks.md</span>.</p>
+            <p className="mt-4 text-sm text-ink-3">What to do for each state is in <span className="font-mono">technical-support/runbooks.md</span>.</p>
         </>
     );
 }

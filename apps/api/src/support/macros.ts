@@ -1,6 +1,6 @@
 // Canned replies for the most common Nuvita tickets. They are starting points:
 // the agent edits the placeholders before sending. Written to the house style
-// in docs/support/macros.md: what happened, what we did, what you need to do.
+// in technical-support/macros.md: what happened, what we did, what you need to do.
 export interface Macro {
     id: string;
     title: string;

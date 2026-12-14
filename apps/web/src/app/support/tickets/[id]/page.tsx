@@ -52,7 +52,7 @@ export default async function AgentTicketPage({ params }: PageProps<'/support/ti
                         <div className="panel p-4 text-sm">
                             <p className="font-semibold flex items-center gap-2"><Icon name="search" className="w-4 h-4 text-brand" />Error reference from the customer</p>
                             <p className="mt-1 font-mono select-all">{ticket.requestId}</p>
-                            <p className="mt-2 text-ink-3">Every API log line carries this id. Search the logs for it to see the exact request, its status and the error - see the runbook <span className="font-mono">docs/support/runbooks.md</span>.</p>
+                            <p className="mt-2 text-ink-3">Every API log line carries this id. Search the logs for it to see the exact request, its status and the error - see the runbook <span className="font-mono">technical-support/runbooks.md</span>.</p>
                         </div>
                     )}
                     <Thread messages={ticket.messages ?? []} requesterId={ticket.requesterId} viewer="agent" />

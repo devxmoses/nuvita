@@ -13,7 +13,7 @@ export function derivePriority(category: TicketCategory, impact: TicketImpact): 
 }
 
 // First-response targets. Kept in code next to the priority rule so the policy
-// and its enforcement cannot drift apart; docs/support/sla-and-priority.md
+// and its enforcement cannot drift apart; technical-support/sla-and-priority.md
 // describes the same table for people.
 export const FIRST_RESPONSE_MINUTES: Record<TicketPriority, number> = {
     P1: 60,

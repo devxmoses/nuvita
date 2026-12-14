@@ -4,6 +4,8 @@
 
 ### A multi-vendor marketplace for food, beverages, wellness products and equipment — for people, pets and livestock
 
+**Software engineering** and **technical customer support**, in one project
+
 ![NestJS](https://img.shields.io/badge/NestJS-11-E0234E?style=flat-square&logo=nestjs&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=next.js&logoColor=white)
 ![Prisma](https://img.shields.io/badge/Prisma-7-2D3748?style=flat-square&logo=prisma&logoColor=white)
@@ -11,13 +13,41 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Stripe](https://img.shields.io/badge/Stripe-Payments-635BFF?style=flat-square&logo=stripe&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-Cache%20%2B%20BullMQ-DC382D?style=flat-square&logo=redis&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-584%20unit%20%2B%20107%20e2e-success?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-601%20unit%20%2B%20107%20e2e-success?style=flat-square)
+![Support](https://img.shields.io/badge/support-help%20desk%20%C2%B7%20SLAs%20%C2%B7%20runbooks-0E7C66?style=flat-square)
 
 `JWT rotation` · `RBAC` · `Persisted cart` · `Per-vendor fulfilment` · `Delivery zones` · `Stripe webhooks` · `Domain events` · `Redis cache` · `BullMQ email` · `Realtime notifications` · `Presigned uploads` · `Stripe Connect payouts` · `Next.js 16 BFF` · `Swagger`
 
-API and web client are built (✅); what is still ahead is marked 🚧.
+`Ticket triage` · `Impact × urgency priority` · `P1–P4 response targets` · `Runbooks` · `Escalation` · `Canned replies` · `Root-cause analysis` · `Incident reports` · `System status`
+
+API, web client and support desk are built (✅); what is still ahead is marked 🚧.
 
 </div>
+
+---
+
+## Start here
+
+This project is built to be read two ways. Pick the one you are hiring for.
+
+| 🛠️ Software engineering | 🎧 Technical customer support |
+|---|---|
+| A NestJS API and a Next.js 16 web client for a marketplace where one cart spans many vendors, checkout is one transaction, and vendors are paid through Stripe Connect. | A help desk built into the product, the support policies behind it, and root-cause write-ups of real incidents that customers reported. |
+| [Status at a glance](#status-at-a-glance) | **[technical-support/](technical-support/README.md)**: the full support guide |
+| [Design notes](#design-notes): the decisions and why | [Incident reports](technical-support/incidents.md): 5 real incidents, symptom → root cause → fix → prevention |
+| [Target architecture](#target-architecture) | [Runbooks](technical-support/runbooks.md): customer symptom → checks → fix |
+| [API reference](#api-reference) | [Priority and response targets](technical-support/sla-and-priority.md): impact × urgency, P1 1h to P4 72h |
+| [Testing](#testing): 601 unit, 107 end-to-end | [Escalation](technical-support/escalation.md): when to escalate, to whom, with what |
+| [Backend changes](docs/backend-changes.md) · [Web tutorial](docs/web-tutorial.md) | [Canned replies and house style](technical-support/macros.md) |
+
+**Try both sides** after [Getting started](#getting-started). Every demo account uses the password `nuvita-demo`:
+
+| Sign in as | To see |
+|---|---|
+| `jordan@nuvita.test` | The customer side: shop, check out, open a support ticket from an order |
+| `support@nuvita.test` | The support desk at `/support`: ticket queue, customer and order lookup, system status |
+| `ridgeway@nuvita.test` | The vendor portal |
+| `admin@nuvita.test` | The admin console, and the support desk |
 
 ---
 
@@ -94,7 +124,7 @@ through Stripe Connect after each delivery.
 | Vendor logo upload, nightly orphaned-object cleanup, Sentry error tracking | ✅ built |
 | Per-visitor rate limiting behind the web server, refresh-token grace window | ✅ built |
 | Demo seed: 56 products, 11 vendors, two months of order history | ✅ built |
-| Test suite: 584 unit, 107 end-to-end | ✅ built |
+| Test suite: 601 unit, 107 end-to-end | ✅ built |
 | **Next.js 16 web client**: storefront, account, vendor portal, admin console | ✅ built |
 | **Technical support desk**: tickets, priority × response targets, agent role, customer and order lookup, system status, support references on errors | ✅ built |
 | Mobile app (Expo) | 🚧 planned |
@@ -103,8 +133,8 @@ through Stripe Connect after each delivery.
 
 ## Technical support
 
-Nuvita includes the tooling and the practice for supporting it. Full guide:
-[docs/support/](docs/support/README.md).
+Nuvita includes the tooling and the practice for supporting it. Everything is
+in the top-level **[technical-support/](technical-support/README.md)** folder.
 
 - **For customers:** Help & support in the account, "Problem with this order?"
   on every order, and a **support reference** on every error, which is the
@@ -116,12 +146,12 @@ Nuvita includes the tooling and the practice for supporting it. Full guide:
   - a customer view, and order lookup by `NV-` reference;
   - a live **system status** page.
 - **Policy:**
-  - [priority = impact × urgency](docs/support/sla-and-priority.md), with
+  - [priority = impact × urgency](technical-support/sla-and-priority.md), with
     first-response targets of P1 1h, P2 4h, P3 24h and P4 72h;
-  - [runbooks](docs/support/runbooks.md) for every recurring problem;
-  - [escalation rules](docs/support/escalation.md);
-  - [canned replies and house style](docs/support/macros.md);
-  - [root-cause write-ups of real incidents](docs/support/incidents.md).
+  - [runbooks](technical-support/runbooks.md) for every recurring problem;
+  - [escalation rules](technical-support/escalation.md);
+  - [canned replies and house style](technical-support/macros.md);
+  - [root-cause write-ups of real incidents](technical-support/incidents.md).
 
 ---
 
@@ -781,6 +811,7 @@ nuvita/
 │   │   │   ├── auth/ users/ vendors/ markets/ categories/ species/
 │   │   │   ├── products/ product-variants/ carts/ orders/ reviews/
 │   │   │   ├── addresses/ delivery-zones/ payments/ payouts/ admin/
+│   │   │   ├── support/            # tickets, SLA rules, canned replies, system status
 │   │   │   ├── notifications/      # inbox + Socket.IO gateway
 │   │   │   ├── uploads/            # presigned images, logos, nightly cleanup
 │   │   │   ├── events/ cache/ queues/ mail/ prisma/
@@ -797,9 +828,11 @@ nuvita/
 │           │   ├── (auth)/         # /login, /register
 │           │   ├── vendor/         # vendor portal
 │           │   ├── admin/          # admin console
+│           │   ├── support/        # support desk for agents
 │           │   └── api/            # [...path] forwarder, session/token
 │           ├── components/         # shell, shop, product, checkout, account, dash, vendor, admin
 │           └── lib/                # api, session, cookies, actions, hooks, types
+├── technical-support/              # support guide, runbooks, SLAs, escalation, incident reports
 ├── docs/                           # backend changes, web tutorial, roadmap completion
 ├── dev/                            # local stack config
 ├── docker-compose.yml              # Postgres, Redis, S3-compatible storage
@@ -921,7 +954,7 @@ on the first connection and succeed on the next.
 
 ```bash
 npx tsc --noEmit        # type check first - it catches what Jest cannot
-npm test                # 584 unit tests
+npm test                # 601 unit tests
 
 npm run test:e2e:up     # start the throwaway Postgres and Redis containers
 npm run test:e2e        # 107 tests, 4 suites, against a real database
