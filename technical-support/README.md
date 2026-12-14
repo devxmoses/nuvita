@@ -20,20 +20,20 @@ Support works at two levels:
 | [macros.md](macros.md) | Canned replies and the house style they follow |
 | [incidents.md](incidents.md) | Root-cause analyses of real incidents in this codebase |
 
-## What this shows
+## How support works here
 
-| Support skill | Where to see it |
+| Practice | How it is done |
 |---|---|
 | Triage and prioritisation | Priority from impact × urgency, with response targets: [sla-and-priority.md](sla-and-priority.md) |
 | Troubleshooting from symptom to root cause | Five real incidents, three reported by customers: [incidents.md](incidents.md) |
-| Using logs and tools to diagnose | Support references that match API log lines; customer, order and system status lookups: [runbooks.md](runbooks.md) |
-| Knowing when and how to escalate | Named teams, and what to hand over so the customer never repeats themselves: [escalation.md](escalation.md) |
-| Clear customer communication | House style and canned replies: [macros.md](macros.md) |
+| Diagnosing with logs and tools | Support references that match API log lines; customer, order and system status lookups: [runbooks.md](runbooks.md) |
+| Escalation | Named teams, and what to hand over so the customer never repeats themselves: [escalation.md](escalation.md) |
+| Customer communication | House style and canned replies: [macros.md](macros.md) |
 | Preventing repeat problems | Every incident ends in a change that stops it recurring |
 
-**Short on time?** Read [incidents.md](incidents.md) first. NUV-INC-03 (pages
-that failed until reloaded) shows the full path from a vague customer report to
-a root cause, a fix and a prevention.
+A good first read is [incidents.md](incidents.md). NUV-INC-03 (pages that
+failed until reloaded) follows a vague customer report all the way to a root
+cause, a fix and a prevention.
 
 ---
 

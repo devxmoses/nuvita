@@ -430,7 +430,7 @@ npx prisma db seed           # species always; demo data only on an empty catalo
 ```
 
 The demo seed refuses to run in production unless `SEED_DEMO=true`. Set it
-deliberately for a showcase environment, and never for the real store.
+deliberately for a demo environment, and never for the real store.
 
 **Seeding a hosted database:** don't run the seed against it directly. Every
 query is a network round trip, and against Neon the seed overran its own

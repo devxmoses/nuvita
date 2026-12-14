@@ -28,7 +28,8 @@ API, web client and support desk are built (✅); what is still ahead is marked 
 
 ## Start here
 
-This project is built to be read two ways. Pick the one you are hiring for.
+Nuvita has two halves: the platform itself, and the support that keeps it
+working for customers and vendors.
 
 | 🛠️ Software engineering | 🎧 Technical customer support |
 |---|---|
